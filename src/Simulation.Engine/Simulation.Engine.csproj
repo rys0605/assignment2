@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    교육용 이산사건 시뮬레이션(DES) 엔진.
+    회사 Pinokio 엔진(Simulation.Engine)과 같은 이름/개념을 쓰되,
+    라이선스·UI 의존성을 빼고 동작을 단순하고 예측 가능하게 다시 구현했습니다.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Simulation.Engine</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+</Project>

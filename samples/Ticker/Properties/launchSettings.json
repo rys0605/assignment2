@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Ticker": {
+      "commandName": "Project"
+    },
+    "Ticker (trace)": {
+      "commandName": "Project",
+      "commandLineArgs": "--trace"
+    }
+  }
+}

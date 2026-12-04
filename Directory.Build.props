@@ -1,0 +1,9 @@
+<Project>
+  <!-- 모든 프로젝트 공통 설정. .NET 버전을 올릴 때는 여기 한 줄만 바꾸면 됩니다. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
