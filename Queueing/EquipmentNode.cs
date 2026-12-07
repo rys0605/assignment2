@@ -12,7 +12,14 @@ namespace Queueing
     public class EquipmentNode : SimNode
     {
         private Queue<Part> _waiting = new();
+<<<<<<< Updated upstream
         private PriorityQueue<Part, (double Time, long id)> _working = new();
+=======
+        private Dictionary<long, Part> _working = new Dictionary<long, Part>(5);
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
+>>>>>>> Stashed changes
         private int _workingSize;
         public enum PortType
         {
