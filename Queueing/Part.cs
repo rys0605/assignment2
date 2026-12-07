@@ -12,26 +12,25 @@ namespace Queueing
     {
         private long _id;
         private readonly Time _processingTime;
-        private readonly Time _startTime;
-        private readonly Time _endTime;
+        private readonly Time _sentTime;
+        public Time EndTime { get; set; } = Time.Infinity;
+        private Time WaitingTime;
         public Part(uint id, int processingTime ,int StartTime, string name = "") : base(id, name)
         {
             _id = id;
-            _startTime = StartTime;
+            _sentTime = StartTime;
             _processingTime = processingTime;
-            _endTime = _startTime + processingTime;
         }
-        public Time GetSimStartTime() {
-            return _startTime;
-        }
-
-        public Time GetSimEndTime() {
-            return _endTime;
+        public Time GetSentTime() {
+            return _sentTime;
         }
 
         public Time GetProcessingTime()
         {
             return _processingTime;
+        }
+        public Time GetWaitingTime() { 
+            return EndTime - _processingTime - _sentTime;
         }
 
 
