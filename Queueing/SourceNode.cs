@@ -16,11 +16,14 @@ namespace Queueing
     {
         private readonly Time _interval;
         private readonly EquipmentNode _eq;
+        private readonly int _itemCount;
 
-        public SourceNode(uint id, Time interval, EquipmentNode equipmentNode , string name = "") : base(id, name)
+        public SourceNode(uint id, Time interval, int itemCount, EquipmentNode equipmentNode , string name = "") : base(id, name)
         {
-            this._interval = interval;
+            _interval = interval;
             _eq = equipmentNode;
+            _itemCount = itemCount;
+
         }
         Part Part;
         public uint TickCount { get; private set; }
@@ -28,7 +31,6 @@ namespace Queueing
         public override void InitializeNode(EventCalendar evtCal)
         {
             base.InitializeNode(evtCal);
-
 
             ScheduleAfter(_interval, (int)PortType.CREATE); //만드는 이벤트 1개 등록
             ScheduleAfter(_interval, (int)PortType.SEND);
@@ -39,11 +41,11 @@ namespace Queueing
             switch ((PortType)port.PortType)
             {
                 case PortType.CREATE:
-                    //create Part
                     TickCount++;
                     createPart();
-                    Console.WriteLine($"[{simTime,8}] {Name}: Source가 만들어준 Part #{TickCount} | part 객체 partId : {Part.GetId()}  processing TIme : {Part.GetProcessingTime()} : CONSUME start TIme : {Part.GetStartTime()}");
 
+                    if (TickCount >= _itemCount) return;
+                    Console.WriteLine($"[{simTime,8}] {Name}: Source가 만들어준 Part #{TickCount} | part 객체 partId : {Part.GetId()}  processing TIme : {Part.GetProcessingTime()} : CONSUME start TIme : {Part.GetSimStartTime()}");
                     ScheduleAfter(_interval, (int)PortType.CREATE);
                     ScheduleAfter(_interval, (int)PortType.SEND);
                     break;
@@ -58,7 +60,7 @@ namespace Queueing
         private Part createPart() {
 
             Random ran = new Random();
-            int processingTime = ran.Next(3, 10);
+            int processingTime = ran.Next(3, 30);
             Part = new Part(TickCount, processingTime, (int)TickCount * 2, "");
 
             return Part;
