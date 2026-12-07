@@ -38,28 +38,24 @@ namespace Queueing
         {
             switch ((PortType)port.PortType)
             {
+
                 case PortType.CONSUME:
                     var DonePart = _working.Dequeue();
                     ProcessCount++;
-                    Console.WriteLine($"[WORKING DONE] [{simTime,8}] part id : {DonePart.GetId()}  StartTime : {DonePart.GetSimStartTime()}  EndTime : {DonePart.GetSimEndTime()} CurrentWorkingQueueCount : {_working.Count}");
-
+                    DonePart.EndTime = simTime;
+                    
                     if (_waiting.Count > 0)
                     {
-                        while (true)
-                        {
-                            var WaitedPart = _waiting.Dequeue();
+                        var WaitedPart = _waiting.Dequeue();
 
-                            _working.Enqueue(WaitedPart, ((double Time, long id))(WaitedPart.GetSimEndTime(), WaitedPart.GetId()));
-                            ScheduleAfter(WaitedPart.GetProcessingTime(), (int)PortType.CONSUME);
-                            Console.WriteLine($"[POP FROM WAITING QUEUE] push the Part Id {WaitedPart.GetId()} and Put Working List WorkingListCount : {_working.Count}");
-
-                            if (_working.Count >= _workingSize || _waiting.Count == 0) break;
-                        }
+                        _working.Enqueue(WaitedPart, ((double Time, long id))(WaitedPart.EndTime, WaitedPart.GetId()));
+                        ScheduleAfter(WaitedPart.GetProcessingTime(), (int)PortType.CONSUME);
+                        Console.WriteLine($"[PUSH FROM WAITING QUEUE] push the Part Id {WaitedPart.GetId()} and Put Working List WorkingListCount : {_working.Count}");
                     }
+
+                    Console.WriteLine($"[WORKING DONE] [{simTime,8}] part id : {DonePart.GetId()}  SentTime : {DonePart.GetSentTime()}  EndTime : {DonePart.EndTime}  WaitingTime : {DonePart.GetWaitingTime()} | processingTime {DonePart.GetProcessingTime()}|CurrentWorkingQueueCount : {_working.Count}");
                     break;
-
             }
-
         }
         public override void ExternalFunction(Time simTime, SimPort port)
         {
@@ -67,6 +63,7 @@ namespace Queueing
             {
                 case PortType.TAKEN:
                     var part = port.GetParam<Part>("part");
+
                     if (_working.Count >= _workingSize)
                     {
                         _waiting.Enqueue(part);
@@ -74,14 +71,12 @@ namespace Queueing
                         return;
                     }
 
-                    _working.Enqueue(part, ((double Time, long id))(part.GetSimEndTime(), part.GetId()));
+                    _working.Enqueue(part, ((double Time, long id))(part.GetProcessingTime() + part.GetSentTime(), part.GetId())); //이 시간에 끝나야 하는 것
                     ScheduleAfter(part.GetProcessingTime(), (int)PortType.CONSUME);
                     Console.WriteLine($"Push the Taken Part:  {part.GetId()} WorkingCount  : {_working.Count}");
                     break;
             }
-
             //Console.WriteLine($"[{simTime,8}] {Name} Taken Part ID {part.GetId()} , processingTime : {part.GetProcessingTime()} part start  Time : {part.GetSimStartTime()} partSimEndTime : {part.GetSimEndTime()} current Working Queue {_working.Count}");
-            
         }
     }
 }

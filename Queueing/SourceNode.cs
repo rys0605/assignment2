@@ -10,7 +10,6 @@ namespace Queueing
     public enum PortType
     {
         CREATE = 0,
-        SEND = 1,
     }
     public class SourceNode : SimNode
     {
@@ -32,8 +31,7 @@ namespace Queueing
         {
             base.InitializeNode(evtCal);
 
-            ScheduleAfter(_interval, (int)PortType.CREATE); //만드는 이벤트 1개 등록
-            ScheduleAfter(_interval, (int)PortType.SEND);
+            ScheduleAfter(_interval, (int)PortType.CREATE);//만들고 보내기 이벤트
         }
 
         public override void InternalFunction(Time simTime, SimPort port)
@@ -41,16 +39,11 @@ namespace Queueing
             switch ((PortType)port.PortType)
             {
                 case PortType.CREATE:
+                    if (TickCount >= _itemCount) return;
                     TickCount++;
                     createPart();
-
-                    if (TickCount >= _itemCount) return;
-                    Console.WriteLine($"[{simTime,8}] {Name}: Source가 만들어준 Part #{TickCount} | part 객체 partId : {Part.GetId()}  processing TIme : {Part.GetProcessingTime()} : CONSUME start TIme : {Part.GetSimStartTime()}");
+                    Console.WriteLine($"[{simTime,8}] {Name}: Source가 만들어준 Part #{TickCount} | part 객체 partId : {Part.GetId()}  processing TIme : {Part.GetProcessingTime()} : CONSUME Sent TIme : {Part.GetSentTime()}");
                     ScheduleAfter(_interval, (int)PortType.CREATE);
-                    ScheduleAfter(_interval, (int)PortType.SEND);
-                    break;
-
-                case PortType.SEND:
                     SendTo(_eq, new SimPort((int)EquipmentNode.PortType.TAKEN).With("part", GetPart()));
                     ClearPart();
                     break;
