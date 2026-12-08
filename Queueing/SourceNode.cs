@@ -48,7 +48,7 @@ namespace Queueing
                     if (TickCount >= _itemCount) return;
                     TickCount++;
                     createPart();
-                    Console.WriteLine($"[{simTime,8}] {Name}: Source가 만들어준 Part #{TickCount} | part 객체 partId : {Part.GetId()}  processing TIme : {Part.GetProcessingTime()} : CONSUME Sent TIme : {Part.GetSentTime()}");
+                    Console.WriteLine($"[{simTime,8}] {Name}: Source가 만들어준 Part #{TickCount} | part 객체 partId : {Part.GetId()}  processing TIme : {Part.GetProcessingTime()} : CONSUME Sent TIme : {Part.GetCreatedTime()}");
                     ScheduleAfter(_interval, (int)PortType.CREATE);
                     SendTo(_conveyor, new SimPort((int)EquipmentNode.PortType.TAKEN).With("part", GetPart()));
                     ClearPart();

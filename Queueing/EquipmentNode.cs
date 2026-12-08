@@ -59,7 +59,7 @@ namespace Queueing
                         Console.WriteLine($"[PUSH FROM WAITING QUEUE] push the Part Id {WaitedPart.GetId()} and Put Working List WorkingListCount : {_working.Count}");
                     }
                     SendTo(_conveyor, new SimPort((int)EquipmentNode.PortType.TAKEN).With("part", DonePart));
-                    Console.WriteLine($"[WORKING DONE] [{simTime,8}] part id : {DonePart.GetId()}  SentTime : {DonePart.GetSentTime()}  EndTime : {DonePart.EquipmentWorkEndTime}  WaitingTime : {DonePart.GetWaitingTime()} | processingTime {DonePart.GetProcessingTime()}|   CurrentWorkingQueueCount : {_working.Count}");
+                    Console.WriteLine($"[WORKING DONE] [{simTime,8}] part id : {DonePart.GetId()}  SentTime : {DonePart.GetCreatedTime()}  EndTime : {DonePart.EquipmentWorkEndTime}  WaitingTime : {DonePart.GetWaitingTime()} | processingTime {DonePart.GetProcessingTime()}|   CurrentWorkingQueueCount : {_working.Count}");
                     break;
             }
         }

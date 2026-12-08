@@ -7,26 +7,27 @@ namespace Queueing
     {
         private long _id;
         private readonly Time _processingTime;
-        private readonly Time _sentTime;
-        public Time ConveyorArrivedTime;
-        public Time EquipmentArrviedTime;
-        public Time EquipmentWorkEndTime { get; set; } = Time.Infinity;
-        private Time WaitingTime;
-        public Part(uint id, int processingTime ,int StartTime, string name = "") : base(id, name)
+        private readonly Time _createdTime;
+        public Time ConveyorArrivedTime = Time.Infinity;
+        public Time EquipmentArrviedTime = Time.Infinity;
+        public Time EquipmentWorkEndTime = Time.Infinity;
+        public Part(uint id, int processingTime, int createdTime, string name = "") : base(id, name)
         {
             _id = id;
-            _sentTime = StartTime;
+            _createdTime = createdTime;
             _processingTime = processingTime;
         }
-        public Time GetSentTime() {
-            return _sentTime;
+        public Time GetCreatedTime()
+        {
+            return _createdTime;
         }
 
         public Time GetProcessingTime()
         {
             return _processingTime;
         }
-        public Time GetWaitingTime() { 
+        public Time GetWaitingTime()
+        {
             return EquipmentWorkEndTime - _processingTime - EquipmentArrviedTime;
         }
 
