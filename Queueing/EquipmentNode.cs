@@ -44,8 +44,12 @@ namespace Queueing
                 case PortType.CONSUME:
                     var eventPart = port.Object;
                     _working.Remove(eventPart!.ID, out var DonePart);
+                    if (DonePart is null) {
+                        Console.WriteLine("Done Part is null why?");
+                        return;
+                    }
+                    DonePart.EndTime = simTime;
                     ProcessCount++;
-                    DonePart!.EndTime = simTime;
 
                     if (_waiting.Count > 0)
                     {
@@ -53,7 +57,7 @@ namespace Queueing
 
                         _working[WaitedPart.ID] = WaitedPart;
                         SimPort PartPort = new SimPort((int)PortType.CONSUME, WaitedPart, this);
-                        ScheduleAfter(WaitedPart.GetProcessingTime(),PartPort);
+                        ScheduleAfter(WaitedPart.GetProcessingTime(), PartPort);
                         Console.WriteLine($"[PUSH FROM WAITING QUEUE] push the Part Id {WaitedPart.GetId()} and Put Working List WorkingListCount : {_working.Count}");
                     }
 
@@ -79,8 +83,7 @@ namespace Queueing
                     ScheduleAfter(part.GetProcessingTime(), PartPort);
 
                     _working[part.ID] = part;
-
-                    Console.WriteLine($"Push the Taken Part:  {part.GetId()} WorkingCount  : {_working.Count}");
+                    Console.WriteLine($"=========[{simTime,8}] {Name}   <Data got from srcConveyor>: got Part ID #{part.GetId()}");
                     break;
             }
         }
