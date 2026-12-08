@@ -1,7 +1,5 @@
 ﻿using Queueing;
 using Simulation.Engine;
-using System.Timers;
-using System.Xml.Linq;
 
 bool trace = args.Contains("--trace");
 
@@ -18,6 +16,7 @@ srcConveyor.Connect(start: src, end: eq);
 
 if (trace)
     engine.BeforeEventProcessed += evt => Console.WriteLine($"    (engine) {evt}");
+
 
 engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq }, Time.Infinity);
 engine.Run();

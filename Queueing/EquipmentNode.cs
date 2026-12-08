@@ -1,10 +1,5 @@
 ﻿using Simulation.Engine;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Queueing
 {
@@ -13,7 +8,7 @@ namespace Queueing
     {
         private Queue<Part> _waiting = new();
         private Dictionary<long, Part> _working = new Dictionary<long, Part>(5);
-        //private PriorityQueue<Part, (double Time, long id)> _working = new();
+
         private int _workingSize;
         public enum PortType
         {
@@ -44,10 +39,7 @@ namespace Queueing
                 case PortType.CONSUME:
                     var eventPart = port.Object;
                     _working.Remove(eventPart!.ID, out var DonePart);
-                    if (DonePart is null) {
-                        Console.WriteLine("Done Part is null why?");
-                        return;
-                    }
+                    ArgumentNullException.ThrowIfNull(DonePart);
                     DonePart.EndTime = simTime;
                     ProcessCount++;
 
@@ -83,7 +75,7 @@ namespace Queueing
                     ScheduleAfter(part.GetProcessingTime(), PartPort);
 
                     _working[part.ID] = part;
-                    Console.WriteLine($"=========[{simTime,8}] {Name}   <Data got from srcConveyor>: got Part ID #{part.GetId()}");
+                    Console.WriteLine($"=========[{simTime,8}] {Name}   <Conveyor Moving DONE>: got Part ID #{part.GetId()}");
                     break;
             }
         }
