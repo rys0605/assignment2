@@ -54,7 +54,6 @@ namespace Queueing
                     createPart();
                     Console.WriteLine($"[{simTime,8}] {Name}: Source가 만들어준 Part #{TickCount} | part 객체 partId : {Part.GetId()}  processing TIme : {Part.GetProcessingTime()} : CONSUME Sent TIme : {Part.GetSentTime()}");
                     ScheduleAfter(_interval, (int)PortType.CREATE);
-                    //SendTo(_eq, new SimPort((int)EquipmentNode.PortType.TAKEN).With("part", GetPart()));
                     SendTo(_conveyor, new SimPort((int)EquipmentNode.PortType.TAKEN).With("part", GetPart()));
                     ClearPart();
                     break;
