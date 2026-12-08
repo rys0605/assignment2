@@ -19,10 +19,23 @@ namespace Queueing
         private long _length;
         private int _speed;
 
+        private bool _isConnected = false;
+        private SimNode _producer;
+        private SimNode _destination;
+
         public Conveyor(uint id, long length, int speed, string name = "") : base(id, name)
         {
             _length = length;
             _speed = speed;
+        }
+
+        public void Connect(SimNode start, SimNode end) {
+            if (_isConnected) {
+                throw new InvalidOperationException("[WARNING ]   Belt is already conneted!");
+            }
+            _producer = start ?? throw new ArgumentNullException(nameof(start));
+            _destination = end ?? throw new ArgumentNullException(nameof(end));
+            _isConnected = true;
         }
         public override void InitializeNode(EventCalendar evtCal)
         {

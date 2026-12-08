@@ -7,9 +7,14 @@ bool trace = args.Contains("--trace");
 
 var engine = new SimEngine();
 
-//var eq = new EquipmentNode(id: 2, name: "Equipment", workingSize: 5);
+
+
+var eq = new EquipmentNode(id: 3, name: "Equipment", workingSize: 5);
 var srcConveyor = new Conveyor(id: 2, name: "srcConveyor", length: 10, speed: 5);
 var src = new SourceNode(id: 1, interval: 2.0, itemCount: 20, srcConveyor: srcConveyor, name: "Source");
+
+
+srcConveyor.Connect(producer: src, destination: eq);
 
 
 if (trace)
