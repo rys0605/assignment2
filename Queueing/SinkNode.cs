@@ -3,7 +3,7 @@ using Simulation.Engine;
 
 namespace Queueing
 {
-    class SinkNode : SimNode
+    public class SinkNode : SimNode
     {
         public List<Part> EventList;
         public enum PortType
