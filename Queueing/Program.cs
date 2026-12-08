@@ -16,7 +16,6 @@ var src = new SourceNode(id: 1, interval: 2.0, itemCount: 20, srcConveyor: srcCo
 
 srcConveyor.Connect(start: src, end: eq);
 
-
 if (trace)
     engine.BeforeEventProcessed += evt => Console.WriteLine($"    (engine) {evt}");
 

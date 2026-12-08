@@ -29,8 +29,10 @@ namespace Queueing
             _speed = speed;
         }
 
-        public void Connect(SimNode start, SimNode end) {
-            if (_isConnected) {
+        public void Connect(SimNode start, SimNode end)
+        {
+            if (_isConnected)
+            {
                 throw new InvalidOperationException("[WARNING ]   Belt is already conneted!");
             }
             _producer = start ?? throw new ArgumentNullException(nameof(start));
@@ -40,15 +42,16 @@ namespace Queueing
         public override void InitializeNode(EventCalendar evtCal)
         {
             base.InitializeNode(evtCal);
-            
+
         }
 
         public override void ExternalFunction(Time simTime, SimPort port)
         {
-            switch ((PortType)port.PortType) {
+            switch ((PortType)port.PortType)
+            {
                 case PortType.TAKEN:
                     var part = port.GetParam<Part>("part");
-                    Console.WriteLine($"[{simTime, 8}] {Name}  : got Part ID #{part.GetId()}");
+                    Console.WriteLine($"[{simTime,8}] {Name}  : got Part ID #{part.GetId()}");
                     break;
             }
         }
