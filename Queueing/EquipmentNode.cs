@@ -10,6 +10,7 @@ namespace Queueing
         private Dictionary<long, Part> _working = new Dictionary<long, Part>(5);
 
         private int _workingSize;
+        private readonly Conveyor _conveyor;
         public enum PortType
         {
             TAKEN = 0,
@@ -22,7 +23,12 @@ namespace Queueing
             _workingSize = workingSize;
 
         }
+        public EquipmentNode(uint id, int workingSize, Conveyor eqpConveyor, string name = "") : base(id, name)
+        {
+            _workingSize = workingSize;
+            _conveyor = eqpConveyor;
 
+        }
         public override void InitializeNode(EventCalendar evtCal)
         {
             base.InitializeNode(evtCal);
@@ -52,7 +58,7 @@ namespace Queueing
                         ScheduleAfter(WaitedPart.GetProcessingTime(), PartPort);
                         Console.WriteLine($"[PUSH FROM WAITING QUEUE] push the Part Id {WaitedPart.GetId()} and Put Working List WorkingListCount : {_working.Count}");
                     }
-
+                    SendTo(_conveyor, new SimPort((int)EquipmentNode.PortType.TAKEN).With("part", DonePart));
                     Console.WriteLine($"[WORKING DONE] [{simTime,8}] part id : {DonePart.GetId()}  SentTime : {DonePart.GetSentTime()}  EndTime : {DonePart.EquipmentWorkEndTime}  WaitingTime : {DonePart.GetWaitingTime()} | processingTime {DonePart.GetProcessingTime()}|   CurrentWorkingQueueCount : {_working.Count}");
                     break;
             }
