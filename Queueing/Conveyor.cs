@@ -61,6 +61,7 @@ namespace Queueing
             {
                 case PortType.TAKEN:
                     var part = port.GetParam<Part>("part");
+                    part.ConveyorArrivedTime = simTime;
                     Time time = Math.Round((double)(_length / _speed), 2);
                     SimPort PartPort = new SimPort((int)PortType.WORKING, part, this);
                     ScheduleAfter(time, PartPort);

@@ -40,7 +40,7 @@ namespace Queueing
                     var eventPart = port.Object;
                     _working.Remove(eventPart!.ID, out var DonePart);
                     ArgumentNullException.ThrowIfNull(DonePart);
-                    DonePart.EndTime = simTime;
+                    DonePart.EquipmentWorkEndTime = simTime;
                     ProcessCount++;
 
                     if (_waiting.Count > 0)
@@ -53,7 +53,7 @@ namespace Queueing
                         Console.WriteLine($"[PUSH FROM WAITING QUEUE] push the Part Id {WaitedPart.GetId()} and Put Working List WorkingListCount : {_working.Count}");
                     }
 
-                    Console.WriteLine($"[WORKING DONE] [{simTime,8}] part id : {DonePart.GetId()}  SentTime : {DonePart.GetSentTime()}  EndTime : {DonePart.EndTime}  WaitingTime : {DonePart.GetWaitingTime()} | processingTime {DonePart.GetProcessingTime()}|   CurrentWorkingQueueCount : {_working.Count}");
+                    Console.WriteLine($"[WORKING DONE] [{simTime,8}] part id : {DonePart.GetId()}  SentTime : {DonePart.GetSentTime()}  EndTime : {DonePart.EquipmentWorkEndTime}  WaitingTime : {DonePart.GetWaitingTime()} | processingTime {DonePart.GetProcessingTime()}|   CurrentWorkingQueueCount : {_working.Count}");
                     break;
             }
         }
@@ -63,6 +63,7 @@ namespace Queueing
             {
                 case PortType.TAKEN:
                     var part = port.GetParam<Part>("part");
+                    part.EquipmentArrviedTime = simTime;
 
                     if (_working.Count >= _workingSize)
                     {

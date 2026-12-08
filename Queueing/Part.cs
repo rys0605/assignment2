@@ -8,7 +8,9 @@ namespace Queueing
         private long _id;
         private readonly Time _processingTime;
         private readonly Time _sentTime;
-        public Time EndTime { get; set; } = Time.Infinity;
+        public Time ConveyorArrivedTime;
+        public Time EquipmentArrviedTime;
+        public Time EquipmentWorkEndTime { get; set; } = Time.Infinity;
         private Time WaitingTime;
         public Part(uint id, int processingTime ,int StartTime, string name = "") : base(id, name)
         {
@@ -25,9 +27,8 @@ namespace Queueing
             return _processingTime;
         }
         public Time GetWaitingTime() { 
-            return EndTime - _processingTime - _sentTime;
+            return EquipmentWorkEndTime - _processingTime - EquipmentArrviedTime;
         }
-
 
         public long GetId()
         {
