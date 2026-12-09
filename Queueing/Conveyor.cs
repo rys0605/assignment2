@@ -18,7 +18,9 @@ namespace Queueing
         private bool _isConnected = false;
         private SimNode _start;
         private SimNode _end;
-
+        private string _startName;
+        private string _endName;
+        
         public Conveyor(uint id, long length, double speed, string name = "") : base(id, name)
         {
             _length = length;
@@ -32,7 +34,9 @@ namespace Queueing
                 throw new InvalidOperationException("[WARNING ]   Belt is already conneted!");
             }
             _start = start ?? throw new ArgumentNullException(nameof(start));
+            _startName = _start.Name;
             _end = end ?? throw new ArgumentNullException(nameof(end));
+            _endName = _end.Name;
             _isConnected = true;
         }
         public override void InitializeNode(EventCalendar evtCal)
@@ -61,12 +65,24 @@ namespace Queueing
             {
                 case PortType.TAKEN:
                     var part = port.GetParam<Part>("part");
-                    part.ConveyorArrivedTime = simTime;
                     Time time = Math.Round((double)(_length / _speed), 2);
                     SimPort PartPort = new SimPort((int)PortType.WORKING, part, this);
                     ScheduleAfter(time, PartPort);
                     break;
             }
+        }
+
+        public string GetStartNodeName() {
+            return _startName;
+        }
+        public string GetEndNodeName() {
+            return _endName;
+        }
+        public double GetSpeed() {
+            return _speed;
+        }
+        public long GetLength() {
+            return _length;
         }
     }
 }

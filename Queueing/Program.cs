@@ -19,6 +19,6 @@ if (trace)
     engine.BeforeEventProcessed += evt => Console.WriteLine($"    (engine) {evt}");
 
 
-engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq, eqpConveyor }, Time.Infinity);
+engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq , eqpConveyor, sink}, Time.Infinity);
 engine.Run();
 

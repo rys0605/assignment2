@@ -1,11 +1,13 @@
 ﻿
 using Simulation.Engine;
+using System.Diagnostics;
 
 namespace Queueing
 {
     public class SinkNode : SimNode
     {
-        public List<Part> EventList;
+        public List<Part> EvenDoneList;
+        public event Action<List<Part>> InitializeDrawing;
         public enum PortType
         {
             TAKEN = 0
@@ -15,7 +17,7 @@ namespace Queueing
         public SinkNode(uint id, int itemCount, string name = "") : base(id, name)
         {
             _itemCount = itemCount;
-            EventList = new List<Part>(itemCount);
+            EvenDoneList = new List<Part>(itemCount);
         }
 
         public override void InitializeNode(EventCalendar evtCal)
@@ -29,14 +31,19 @@ namespace Queueing
             switch ((PortType)port.PortType)
             {
                 case PortType.TAKEN:
-
+                    
                     if (processedCount >= _itemCount) {
                         throw new ArgumentOutOfRangeException(nameof(processedCount), $"The number of items exceeds the configured maximum limit ({processedCount})");
                     }
                     var part = port.GetParam<Part>("part");
-                    EventList.Add(part);
+                    part.EndTime = simTime;
+                    EvenDoneList.Add(part);
                     processedCount++;
                     Console.WriteLine($"[{simTime,8}] {Name}  :[SINK TAKEND JOB FROM CONVEYOR]  Conveyor moving is done Part ID #{part.GetId()}");
+                    if (processedCount == _itemCount) {
+                        InitializeDrawing?.Invoke(EvenDoneList);
+                    }
+                    
                     break;
             }
         }
