@@ -36,7 +36,7 @@ namespace factory
             var engine = new SimEngine();
 
 
-            sink = new SinkNode(id: 5, name: "Sink", itemCount: itemCount);
+            sink = new SinkNode(id: 5, interval: 1, name: "Sink", itemCount: itemCount);
             eqpConveyor = new Conveyor(id: 4, name: "eqpConveyor", length: 16, speed: 2);
             eq = new EquipmentNode(id: 3, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
             srcConveyor = new Conveyor(id: 2, name: "srcConveyor", length: 7, speed: 2);
