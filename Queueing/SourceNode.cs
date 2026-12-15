@@ -15,6 +15,8 @@ namespace Queueing
         private readonly Conveyor _conveyor;
         private readonly int _itemCount;
 
+        public event Action<Part>? partCreated;
+
         public SourceNode(uint id, Time interval, int itemCount, EquipmentNode equipmentNode , string name = "") : base(id, name)
         {
             _interval = interval;
@@ -52,6 +54,8 @@ namespace Queueing
                     ScheduleAfter(_interval, (int)PortType.CREATE);
                     SendTo(_conveyor, new SimPort((int)EquipmentNode.PortType.TAKEN).With("part", GetPart()));
                     ClearPart();
+
+                    partCreated?.Invoke(Part);
                     break;
             }
         }

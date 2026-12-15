@@ -27,11 +27,7 @@ namespace factory
         private System.Windows.Forms.Timer _timer1;
         private void StartTimer()
         {
-            //중복 재생 방지를 위한 작업
             startSim.Enabled = false;
-
-
-            //Simulation 미리 돌려놓기
 
             var engine = new SimEngine();
 
@@ -45,19 +41,8 @@ namespace factory
             srcConveyor.Connect(start: src, end: eq);
             eqpConveyor.Connect(start: eq, end: sink);
 
-            sink.InitializeDrawing += InitializeDrawing;
-
             engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq, eqpConveyor, sink }, Time.Infinity);
             engine.Run();
-
-            //Event 구독
-            dr.SendPart += SendPart;
-            dr.PutConveyor += PutConveyer;
-
-            _timer1 = new System.Windows.Forms.Timer();
-            _timer1.Interval = 1000;
-            _timer1.Tick += timer1_Tick;
-            _timer1.Start();
         }
 
         private void PutConveyer(Part part)
@@ -99,7 +84,7 @@ namespace factory
 
         private void startSim_Click(object sender, EventArgs e)
         {
-            StartTimer();
+
         }
 
         private void InitializeDrawing(List<Part> list)
