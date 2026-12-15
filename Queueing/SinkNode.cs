@@ -36,13 +36,17 @@ namespace Queueing
         {
             switch ((PortType)port.PortType)
             {
+                
                 case PortType.TICK:
-                    //얘가 발동되면 그냥 interval 시간만큼 수행할 뿐이다. 시간측정이 잘못됨 시간? 
-
-                    double remainingSec = (double)(simTime - sw.Elapsed.TotalSeconds);
-                    Console.WriteLine($"[{simTime,8}] {Name}  Interval TICK!!stopwatch time : {sw.Elapsed.TotalSeconds} remainingSec: {remainingSec} ms + sync to time {simTime} ...  currentTIme : {DateTime.Now}");
-
-                    if (remainingSec < 0) throw new ArgumentOutOfRangeException();
+                    if (sw.Elapsed.TotalSeconds > _interval) {
+                        Console.WriteLine($"[{simTime,8}] {Name}  Interval TICK!!stopwatch time : {sw.Elapsed.TotalSeconds} simTIme : {simTime} currentTIme : {DateTime.Now}");
+                        ScheduleAfter(_interval, (int)PortType.TICK);
+                        sw.Restart();
+                        break;
+                    }
+                    sw.Stop();
+                    double remainingSec = (double)(_interval - sw.Elapsed.TotalSeconds);
+                    Console.WriteLine($"[{simTime,8}] {Name}  Interval TICK!!stopwatch time : {sw.Elapsed.TotalSeconds} remainingSec: {remainingSec} ms + plus result {sw.Elapsed.TotalSeconds + remainingSec} ...  currentTIme : {DateTime.Now}");
 
                     int sleepMs = (int)((remainingSec - 0.020) * 1000);
                     
@@ -57,8 +61,8 @@ namespace Queueing
                             }
                         }
 
-
                     ScheduleAfter(_interval, (int)PortType.TICK);
+                    sw = Stopwatch.StartNew();
                     break;
             }
         }
