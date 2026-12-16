@@ -6,7 +6,7 @@ using System.Text;
 namespace factory
 {
 
-    internal record MovingBoxDto(Part part, Label label, string start, string end, int distance);
+    internal record MovingBoxDto(Part part, Label label, int startNode, int endNode, int distance);
 
-
+    
 }

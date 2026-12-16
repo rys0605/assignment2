@@ -32,9 +32,9 @@
             startSim = new Button();
             label1 = new Label();
             timer1 = new System.Windows.Forms.Timer(components);
-            createdPartId = new Label();
-            createdTime = new Label();
-            processingTime = new Label();
+            lablle1 = new Label();
+            label2 = new Label();
+            label3 = new Label();
             createdParts = new DataGridView();
             sourcePartId = new Label();
             sourceCreatedTime = new Label();
@@ -42,16 +42,20 @@
             currentTime = new Label();
             label4 = new Label();
             srcConveyorBelt = new Label();
+            SinkTime = new Label();
             ((System.ComponentModel.ISupportInitialize)createdParts).BeginInit();
             SuspendLayout();
             // 
             // startSim
             // 
-            startSim.Location = new Point(12, 10);
+            startSim.AutoSize = true;
+            startSim.Font = new Font("Malgun Gothic", 15F);
+            startSim.Location = new Point(22, 21);
             startSim.Name = "startSim";
-            startSim.Size = new Size(162, 77);
-            startSim.TabIndex = 14;
-            startSim.Text = "START ";
+            startSim.Size = new Size(166, 38);
+            startSim.TabIndex = 0;
+            startSim.Text = "start Simulation";
+            startSim.UseVisualStyleBackColor = true;
             startSim.Click += startSim_Click;
             // 
             // label1
@@ -64,35 +68,35 @@
             label1.TabIndex = 1;
             label1.Text = "Source";
             // 
-            // createdPartId
+            // lablle1
             // 
-            createdPartId.AutoSize = true;
-            createdPartId.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
-            createdPartId.Location = new Point(54, 166);
-            createdPartId.Name = "createdPartId";
-            createdPartId.Size = new Size(72, 21);
-            createdPartId.TabIndex = 2;
-            createdPartId.Text = "PartId : ";
+            lablle1.AutoSize = true;
+            lablle1.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
+            lablle1.Location = new Point(54, 166);
+            lablle1.Name = "lablle1";
+            lablle1.Size = new Size(72, 21);
+            lablle1.TabIndex = 2;
+            lablle1.Text = "PartId : ";
             // 
-            // createdTime
+            // label2
             // 
-            createdTime.AutoSize = true;
-            createdTime.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
-            createdTime.Location = new Point(33, 203);
-            createdTime.Name = "createdTime";
-            createdTime.Size = new Size(114, 21);
-            createdTime.TabIndex = 3;
-            createdTime.Text = "createdTime :";
+            label2.AutoSize = true;
+            label2.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
+            label2.Location = new Point(33, 203);
+            label2.Name = "label2";
+            label2.Size = new Size(114, 21);
+            label2.TabIndex = 3;
+            label2.Text = "createdTime :";
             // 
-            // processingTime
+            // label3
             // 
-            processingTime.AutoSize = true;
-            processingTime.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
-            processingTime.Location = new Point(22, 241);
-            processingTime.Name = "processingTime";
-            processingTime.Size = new Size(144, 21);
-            processingTime.TabIndex = 4;
-            processingTime.Text = "ProcessingTime : ";
+            label3.AutoSize = true;
+            label3.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
+            label3.Location = new Point(22, 241);
+            label3.Name = "label3";
+            label3.Size = new Size(144, 21);
+            label3.TabIndex = 4;
+            label3.Text = "ProcessingTime : ";
             // 
             // createdParts
             // 
@@ -157,11 +161,21 @@
             srcConveyorBelt.Size = new Size(500, 5);
             srcConveyorBelt.TabIndex = 13;
             // 
+            // SinkTime
+            // 
+            SinkTime.AutoSize = true;
+            SinkTime.Font = new Font("Malgun Gothic", 20F, FontStyle.Bold);
+            SinkTime.Location = new Point(411, 22);
+            SinkTime.Name = "SinkTime";
+            SinkTime.Size = new Size(0, 37);
+            SinkTime.TabIndex = 14;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1705, 724);
+            Controls.Add(SinkTime);
             Controls.Add(srcConveyorBelt);
             Controls.Add(label4);
             Controls.Add(currentTime);
@@ -169,9 +183,9 @@
             Controls.Add(sourceCreatedTime);
             Controls.Add(sourcePartId);
             Controls.Add(createdParts);
-            Controls.Add(processingTime);
-            Controls.Add(createdTime);
-            Controls.Add(createdPartId);
+            Controls.Add(label3);
+            Controls.Add(label2);
+            Controls.Add(lablle1);
             Controls.Add(label1);
             Controls.Add(startSim);
             Name = "Form1";
@@ -186,9 +200,9 @@
         private Button startSim;
         private Label label1;
         private System.Windows.Forms.Timer timer1;
-        private Label createdPartId;
-        private Label createdTime;
-        private Label processingTime;
+        private Label lablle1;
+        private Label label2;
+        private Label label3;
         private DataGridView createdParts;
         private Label sourcePartId;
         private Label sourceCreatedTime;
@@ -196,5 +210,6 @@
         private Label currentTime;
         private Label label4;
         private Label srcConveyorBelt;
+        private Label SinkTime;
     }
 }

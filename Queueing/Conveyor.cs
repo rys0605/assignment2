@@ -12,8 +12,8 @@ namespace Queueing
             WORKING = 1
         }
 
-        private long _length;
-        private double _speed;
+        private readonly int _length;
+        private readonly int _speed;
 
         private bool _isConnected = false;
         private SimNode _start;
@@ -21,7 +21,7 @@ namespace Queueing
         private string _startName;
         private string _endName;
         
-        public Conveyor(uint id, long length, double speed, string name = "") : base(id, name)
+        public Conveyor(uint id, int length, int speed, string name = "") : base(id, name)
         {
             _length = length;
             _speed = speed;
@@ -68,6 +68,7 @@ namespace Queueing
                     Time time = Math.Round((double)(_length / _speed), 2);
                     SimPort PartPort = new SimPort((int)PortType.WORKING, part, this);
                     ScheduleAfter(time, PartPort);
+
                     break;
             }
         }
@@ -78,10 +79,10 @@ namespace Queueing
         public string GetEndNodeName() {
             return _endName;
         }
-        public double GetSpeed() {
+        public int GetSpeed() {
             return _speed;
         }
-        public long GetLength() {
+        public int GetLength() {
             return _length;
         }
     }
