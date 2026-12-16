@@ -1,7 +1,11 @@
 ﻿using Queueing;
+using Simulation.Engine;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Drawing.Text;
+using System.Security.Policy;
 using System.Text;
 
 namespace factory
@@ -9,42 +13,126 @@ namespace factory
     public class Drawing
     {
         private readonly Form _mainForm;
-        public Drawing(Form1 form)
+        private Time currentTime;
+
+        private readonly Dictionary<int, MovingBoxDto> _srcToEqpConveyor = new();
+        private readonly Dictionary<int, MovingBoxDto> _eqpToSinkConveyor = new();
+        private readonly Dictionary<long, Part> _createdPartList = new();
+        private readonly int _srcEqpConveyLength;
+        private readonly int _srcEqpConveySpeed;
+        private readonly int _eqpSinkConveyLength;
+        private readonly int _eqpSinkConveySpeed;
+        private readonly int _srcEqpWidth;
+        private readonly int _eqpSinkWidth;
+        private readonly int _srcEqpDistance;
+        private readonly int _eqpSinkDistance;
+
+        private readonly List<Dictionary<int, MovingBoxDto>> _allConveyor;
+
+
+        public Drawing(Form1 form, int srcEqpConveyLength, int srcEqpConveySpeed, int eqpSinkConveyLength, int eqpSinkConveySpeed, int srcEqpWidth, int eqpSinkWidth)
         {
             _mainForm = form;
+            _allConveyor = [_srcToEqpConveyor, _eqpToSinkConveyor];
+            _srcEqpConveyLength = srcEqpConveyLength;
+            _srcEqpConveySpeed = srcEqpConveySpeed;
+            _eqpSinkConveyLength = eqpSinkConveyLength;
+            _eqpSinkConveySpeed = eqpSinkConveySpeed;
+            _srcEqpWidth = srcEqpWidth;
+            _eqpSinkWidth = eqpSinkWidth;
+
+            _srcEqpDistance = (srcEqpWidth * srcEqpConveySpeed) / srcEqpConveyLength;
+            _eqpSinkDistance = (eqpSinkWidth * eqpSinkConveySpeed) / eqpSinkConveyLength;
         }
 
-        internal void DrawingCreatePart(Part part, DataGridView createdParts, Label sourcepartId, Label sourceCreatedTime, Label sourceProcssingTime)
+        internal void Moving()
         {
-            sourcepartId.Invoke(() => { sourcepartId.Text = part.GetId().ToString(); });
-            sourceCreatedTime.Invoke(() => { sourceCreatedTime.Text = part.GetCreatedTime().ToString(); });
-            sourceProcssingTime.Invoke(() => { sourceProcssingTime.Text = part.GetProcessingTime().ToString(); });
-
-            createdParts.Invoke(() =>
+            foreach (var list in _allConveyor)
             {
-                createdParts.Rows.Add(part.GetId(), part.GetProcessingTime(), part.GetCreatedTime());
-            });
+                if (list.Count == 0) return;
+                foreach (var (_, movingBoxDto) in list)
+                {
+                    switch (movingBoxDto.startNode)
+                    {
+                        case (int)NodeId.SRC:
+                            var box = movingBoxDto.label;
+                            box.Invoke(() =>
+                            {
+                                if (movingBoxDto.part.GetCreatedTime() == currentTime) return;
+                                box.Left += movingBoxDto.distance;
+                            });
+                            break;
+                    }
 
-            _mainForm.Invoke(() =>
+                }
+            }
+        }
+
+        internal void AddCreatedQueue(Part part)
+        {
+            _createdPartList.Add(part.GetId(), part);
+        }
+        //internal void EqTakenPart(Part part)
+        //{
+        //    var dto = _srcToEqpConveyor[(int)part.GetId()];
+        //    var label = dto.label;
+        //    _mainForm.Invoke(() =>
+        //    {
+        //        _mainForm.Controls.Remove(label);
+        //        label.Dispose();
+        //        label = null;
+        //    });
+        //    _srcToEqpConveyor.Remove((int)part.GetId());
+        //}
+
+        internal void DrawingTime(Label sinkTime, Time time)
+        {
+            currentTime = time;
+            sinkTime.Invoke(() =>
             {
-                Panel box = new Panel();
-                box.Size = new Size(25, 25);
-                var targetX = 172;
-                var targetY = 122;
-                box.Location = new Point(targetX - (box.Width / 2), targetY - (box.Height / 2));
-                box.BackColor = Color.LightBlue;
-                box.BorderStyle = BorderStyle.FixedSingle;
-
-                Label lbl = new Label();
-                lbl.Text = part.GetId().ToString();
-                lbl.AutoSize = false;
-                lbl.Dock = DockStyle.Fill;
-                lbl.TextAlign = ContentAlignment.MiddleCenter;
-
-                box.Controls.Add(lbl);
-                _mainForm.Controls.Add(box);
-                box.BringToFront();
+                sinkTime.Text = time.ToString();
             });
+        }
+
+        internal void DrawingCreatedPart(DataGridView createdParts, Label sourcePartId, Label sourceCreatedTime, Label sourceProcessingTime)
+        {
+
+            foreach (var (id, part) in _createdPartList)
+            {
+
+                if (part.GetCreatedTime() != currentTime) return;
+
+                sourcePartId.Invoke(() => { sourcePartId.Text = part.GetId().ToString(); });
+                sourceCreatedTime.Invoke(() => { sourceCreatedTime.Text = part.GetCreatedTime().ToString(); });
+                sourceProcessingTime.Invoke(() => { sourceProcessingTime.Text = part.GetProcessingTime().ToString(); });
+
+                createdParts.Invoke(() =>
+                {
+                    createdParts.Rows.Add(part.GetId(), part.GetCreatedTime(), part.GetProcessingTime());
+                });
+
+                _mainForm.Invoke(() =>
+                {
+                    Label box = new Label();
+                    box.Size = new Size(25, 25);
+                    var targetX = 172;
+                    var targetY = 122;
+                    box.Location = new Point(targetX - (box.Width / 2), targetY - (box.Height / 2));
+                    box.BackColor = Color.Honeydew;
+                    box.BorderStyle = BorderStyle.FixedSingle;
+                    box.Text = part.GetId().ToString();
+                    box.TextAlign = ContentAlignment.MiddleCenter;
+
+                    box.AutoSize = false;
+
+                    _mainForm.Controls.Add(box);
+                    box.BringToFront();
+
+                    var MovingDto = new MovingBoxDto(part, box, (int)NodeId.SRC, (int)NodeId.EQ, _srcEqpDistance);
+                    _srcToEqpConveyor.Add((int)part.GetId(), MovingDto);
+                });
+                _createdPartList.Remove(id);
+            }
 
         }
     }

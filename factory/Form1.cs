@@ -6,19 +6,25 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.TrackBar;
 
 namespace factory
 {
+    public enum NodeId
+    {
+        SINKNODE = 5,
+        EQPCONVEYOR = 4,
+        EQ = 3,
+        SRCCONVEYOR = 2,
+        SRC = 1
+
+    }
     public partial class Form1 : Form
     {
 
-        private int itemCount = 10;
         private SinkNode sink;
         private Conveyor eqpConveyor;
         private EquipmentNode eq;
         private Conveyor srcConveyor;
         private SourceNode src;
         private Drawing dr;
-        private int _secondsElapsed = 0;
 
-        private List<MovingBoxDto> srcConveyorPartList = new();
         public Form1()
         {
             InitializeComponent();
@@ -38,35 +44,66 @@ namespace factory
             createdParts.Columns["ProcessingTime"].FillWeight = 40;
             createdParts.Columns["CreateAt"].FillWeight = 40;
 
+            waitingList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            waitingList.Rows.Clear();
+            waitingList.Columns.Clear();
+            waitingList.Columns.Add("ID", "ID");
+            waitingList.Columns.Add("ProcessingTime", "ProcessingTime");
+            waitingList.Columns.Add("CreateAt", "CreateAt");
+            waitingList.Columns.Add("EqpArriveTime", "EqpArriveTime");
+
         }
 
         private async void startSim_Click(object sender, EventArgs e)
         {
             startSim.Enabled = false;
-            dr = new(this);
 
             var engine = new SimEngine();
 
             var itemCount = 30;
-            sink = new SinkNode(id: 5, interval: 1, name: "Sink", itemCount: itemCount);
-            eqpConveyor = new Conveyor(id: 4, name: "eqpConveyor", length: 10, speed: 2);
-            eq = new EquipmentNode(id: 3, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
-            srcConveyor = new Conveyor(id: 2, name: "srcConveyor", length: 10, speed: 1);
-            src = new SourceNode(id: 1, interval: 2.0, itemCount: itemCount, srcConveyor: srcConveyor, name: "Source");
+            sink = new SinkNode(id: (int)NodeId.SINKNODE, interval: 1, name: "Sink", itemCount: itemCount);
+            eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 10, speed: 2);
+            eq = new EquipmentNode(id: (int)NodeId.EQ, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
+            srcConveyor = new Conveyor(id: (int)NodeId.SRCCONVEYOR, name: "srcConveyor", length: 10, speed: 1);
+            src = new SourceNode(id: (int)NodeId.SRC, interval: 2.0, itemCount: itemCount, srcConveyor: srcConveyor, name: "Source");
 
             srcConveyor.Connect(start: src, end: eq);
             eqpConveyor.Connect(start: eq, end: sink);
 
+            dr = new(form: this,
+                        srcEqpConveyLength: srcConveyor.GetLength(),
+                        srcEqpConveySpeed: srcConveyor.GetSpeed(),
+                        eqpSinkConveyLength: eqpConveyor.GetLength(),
+                        eqpSinkConveySpeed: eqpConveyor.GetSpeed(),
+                        srcEqpWidth: srcConveyorBelt.Width,
+                        eqpSinkWidth: 100);
 
-            src.partCreated += (part) => dr.DrawingCreatePart(part, createdParts, sourcePartId, sourceCreatedTime, sourceProcessingTime);
+            src.PartCreated += (part) => dr.AddCreatedQueue(part);
+            eq.GoToWorkingQueue += (part) => dr.AddWorkginQueue(part);
+            eq.GoToWaitingQueue += (part) => dr.AddWaitingQueue(part);
+
+            sink.Tick += (time) => dr.DrawingTime(SinkTime, time);
+            sink.Tick += (time) => dr.DrawingCreatedPart(createdParts, sourcePartId, sourceCreatedTime, sourceProcessingTime);
+
+            //100채우면 뻗음 
+            List<ProgressBar> progressBars = new() { progressBar1, progressBar2, progressBar3, progressBar4, progressBar5 };
+            List<Label> eqpLabels = new() { eqpLabel1, eqpLabel2, eqpLabel3, eqpLabel4, eqpLabel5 };
+
+            sink.Tick += (time) => dr.DrawingEquipemntWork(progressBars, eqpLabels, waitingList);
+            sink.Tick += (_) => dr.ConveyorMoving();
 
             await Task.Run(() =>
             {
                 engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq, eqpConveyor, sink }, Time.Infinity);
                 engine.Run();
             });
-            
-           
+
+
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

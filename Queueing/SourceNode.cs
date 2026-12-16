@@ -15,7 +15,7 @@ namespace Queueing
         private readonly Conveyor _conveyor;
         private readonly int _itemCount;
 
-        public event Action<Part>? partCreated;
+        public event Action<Part>? PartCreated;
 
         public SourceNode(uint id, Time interval, int itemCount, EquipmentNode equipmentNode , string name = "") : base(id, name)
         {
@@ -52,8 +52,8 @@ namespace Queueing
                     createPart();
                     Console.WriteLine($"[{simTime,8}] {Name}: Source가 만들어준 Part #{TickCount} | part 객체 partId : {Part.GetId()}  processing TIme : {Part.GetProcessingTime()} : CONSUME Sent TIme : {Part.GetCreatedTime()}");
                     ScheduleAfter(_interval, (int)PortType.CREATE);
-                    SendTo(_conveyor, new SimPort((int)EquipmentNode.PortType.TAKEN).With("part", GetPart()));
-                    partCreated?.Invoke(Part);
+                    var evt= SendTo(_conveyor, new SimPort((int)EquipmentNode.PortType.TAKEN).With("part", GetPart()));
+                    PartCreated?.Invoke(Part);
                     ClearPart();
                     break;
             }
