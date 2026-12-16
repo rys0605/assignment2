@@ -72,18 +72,18 @@ namespace factory
         {
             _createdPartList.Add(part.GetId(), part);
         }
-        internal void EqTakenPart(Part part)
-        {
-            var dto = _srcToEqpConveyor[(int)part.GetId()];
-            var label = dto.label;
-            _mainForm.Invoke(() =>
-            {
-                _mainForm.Controls.Remove(label);
-                label.Dispose();
-                label = null;
-            });
-            _srcToEqpConveyor.Remove((int)part.GetId());
-        }
+        //internal void EqTakenPart(Part part)
+        //{
+        //    var dto = _srcToEqpConveyor[(int)part.GetId()];
+        //    var label = dto.label;
+        //    _mainForm.Invoke(() =>
+        //    {
+        //        _mainForm.Controls.Remove(label);
+        //        label.Dispose();
+        //        label = null;
+        //    });
+        //    _srcToEqpConveyor.Remove((int)part.GetId());
+        //}
 
         internal void DrawingTime(Label sinkTime, Time time)
         {

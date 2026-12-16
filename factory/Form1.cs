@@ -77,11 +77,7 @@ namespace factory
             sink.Tick += (time) => dr.DrawingCreatedPart(createdParts, sourcePartId, sourceCreatedTime, sourceProcessingTime);
             sink.Tick += (_) => dr.Moving();
 
-            eq.TakenPart += (part) => dr.EqTakenPart(part);
-
-
-
-
+            //eq.TakenPart += (part) => dr.EqTakenPart(part);
 
             await Task.Run(() =>
             {
