@@ -43,7 +43,7 @@ namespace factory
         private async void startSim_Click(object sender, EventArgs e)
         {
             startSim.Enabled = false;
-            dr = new();
+            dr = new(this);
 
             var engine = new SimEngine();
 
