@@ -71,13 +71,12 @@ namespace factory
                         eqpSinkWidth : 100);
 
             src.PartCreated += (part) => dr.AddCreatedQueue(part);
-            
+            eq.GoToWorkingQueue += (part) => dr.AddWorkginQueue(part);
+            eq.GoToWaitingQueue += (part) => dr.AddWaitingQueue(part);
 
             sink.Tick += (time) => dr.DrawingTime(SinkTime, time);
             sink.Tick += (time) => dr.DrawingCreatedPart(createdParts, sourcePartId, sourceCreatedTime, sourceProcessingTime);
-            sink.Tick += (_) => dr.Moving();
-
-            //eq.TakenPart += (part) => dr.EqTakenPart(part);
+            sink.Tick += (_) => dr.ConveyorMoving();
 
             await Task.Run(() =>
             {

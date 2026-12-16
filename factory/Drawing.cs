@@ -18,6 +18,8 @@ namespace factory
         private readonly Dictionary<int, MovingBoxDto> _srcToEqpConveyor = new();
         private readonly Dictionary<int, MovingBoxDto> _eqpToSinkConveyor = new();
         private readonly Dictionary<long, Part> _createdPartList = new();
+        private readonly Dictionary<long, int> _workingList = new();
+        private readonly Queue<Part> _waitingQueue = new();
         private readonly int _srcEqpConveyLength;
         private readonly int _srcEqpConveySpeed;
         private readonly int _eqpSinkConveyLength;
@@ -26,6 +28,8 @@ namespace factory
         private readonly int _eqpSinkWidth;
         private readonly int _srcEqpDistance;
         private readonly int _eqpSinkDistance;
+
+        private SortedSet<int> _availableTickets = new SortedSet<int> { 1, 2, 3, 4, 5 };
 
         private readonly List<Dictionary<int, MovingBoxDto>> _allConveyor;
 
@@ -45,7 +49,7 @@ namespace factory
             _eqpSinkDistance = (eqpSinkWidth * eqpSinkConveySpeed) / eqpSinkConveyLength;
         }
 
-        internal void Moving()
+        internal void ConveyorMoving()
         {
             foreach (var list in _allConveyor)
             {
@@ -72,18 +76,6 @@ namespace factory
         {
             _createdPartList.Add(part.GetId(), part);
         }
-        //internal void EqTakenPart(Part part)
-        //{
-        //    var dto = _srcToEqpConveyor[(int)part.GetId()];
-        //    var label = dto.label;
-        //    _mainForm.Invoke(() =>
-        //    {
-        //        _mainForm.Controls.Remove(label);
-        //        label.Dispose();
-        //        label = null;
-        //    });
-        //    _srcToEqpConveyor.Remove((int)part.GetId());
-        //}
 
         internal void DrawingTime(Label sinkTime, Time time)
         {
@@ -134,6 +126,23 @@ namespace factory
                 _createdPartList.Remove(id);
             }
 
+        }
+        private void DeleteSrcToEqpPart(Part part) {
+            var box = _srcToEqpConveyor[(int)part.GetId()];
+            box.label.Dispose();
+            _srcToEqpConveyor.Remove((int)part.GetId());
+        }
+        internal void AddWorkginQueue(Part part)
+        {
+            DeleteSrcToEqpPart(part);
+            var ticket = _availableTickets.Min;
+            _workingList[part.GetId()] = ticket;
+        }
+
+        internal void AddWaitingQueue(Part part)
+        {
+            DeleteSrcToEqpPart(part);
+            _waitingQueue.Enqueue(part);
         }
     }
 }
