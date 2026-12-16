@@ -43,7 +43,7 @@ namespace factory
         private async void startSim_Click(object sender, EventArgs e)
         {
             startSim.Enabled = false;
-            dr = new();
+            dr = new(this);
 
             var engine = new SimEngine();
 
@@ -58,7 +58,7 @@ namespace factory
             eqpConveyor.Connect(start: eq, end: sink);
 
 
-            src.partCreated += (part) => dr.DrawingCreatePart(part, createdParts, sourcePartId, sourceCreatedTime, sourceProcessingTime, this);
+            src.partCreated += (part) => dr.DrawingCreatePart(part, createdParts, sourcePartId, sourceCreatedTime, sourceProcessingTime);
 
             await Task.Run(() =>
             {

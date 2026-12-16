@@ -8,9 +8,13 @@ namespace factory
 {
     public class Drawing
     {
-        public Drawing() { }
+        private readonly Form _mainForm;
+        public Drawing(Form1 form)
+        {
+            _mainForm = form;
+        }
 
-        internal void DrawingCreatePart(Part part, DataGridView createdParts, Label sourcepartId, Label sourceCreatedTime, Label sourceProcssingTime, Form1 form1)
+        internal void DrawingCreatePart(Part part, DataGridView createdParts, Label sourcepartId, Label sourceCreatedTime, Label sourceProcssingTime)
         {
             sourcepartId.Invoke(() => { sourcepartId.Text = part.GetId().ToString(); });
             sourceCreatedTime.Invoke(() => { sourceCreatedTime.Text = part.GetCreatedTime().ToString(); });
@@ -21,7 +25,7 @@ namespace factory
                 createdParts.Rows.Add(part.GetId(), part.GetProcessingTime(), part.GetCreatedTime());
             });
 
-            form1.Invoke(() =>
+            _mainForm.Invoke(() =>
             {
                 Panel box = new Panel();
                 box.Size = new Size(25, 25);
@@ -38,7 +42,7 @@ namespace factory
                 lbl.TextAlign = ContentAlignment.MiddleCenter;
 
                 box.Controls.Add(lbl);
-                form1.Controls.Add(box);
+                _mainForm.Controls.Add(box);
                 box.BringToFront();
             });
 
