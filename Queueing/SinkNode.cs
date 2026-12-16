@@ -10,6 +10,7 @@ namespace Queueing
         public List<Part> EvenDoneList;
         public event Action<List<Part>> InitializeDrawing;
         private readonly int _interval;
+        public event Action<Time>? Tick;
         Stopwatch sw;
         public enum PortType
         {
@@ -62,6 +63,7 @@ namespace Queueing
                         }
 
                     ScheduleAfter(_interval, (int)PortType.TICK);
+                    Tick?.Invoke(simTime);
                     sw = Stopwatch.StartNew();
                     break;
             }
