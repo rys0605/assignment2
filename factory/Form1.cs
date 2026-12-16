@@ -58,7 +58,7 @@ namespace factory
             eqpConveyor.Connect(start: eq, end: sink);
 
 
-            src.partCreated += (part) => dr.DrawingCreatePart(part, createdParts, sourcePartId, sourceCreatedTime, sourceProcessingTime);
+            src.partCreated += (part) => dr.DrawingCreatePart(part, createdParts, sourcePartId, sourceCreatedTime, sourceProcessingTime, this);
 
             await Task.Run(() =>
             {
