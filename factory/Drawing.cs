@@ -8,52 +8,18 @@ namespace factory
 {
     public class Drawing
     {
+        public Drawing() { }
 
-        private readonly List<Part> _eventList;
-        private readonly List<Part> _createdList;
-        private readonly List<Part> _srcConveyorbelt;
-
-        public event Action<Part> SendPart;
-        public event Action<Part> PutConveyor;
-
-        public Drawing(List<Part> eventList)
+        internal void DrawingCreatePart(Part part, DataGridView createdParts, Label sourcepartId, Label sourceCreatedTime, Label sourceProcssingTime)
         {
-            _eventList = eventList;
+            sourcepartId.Invoke(() => { sourcepartId.Text = part.GetId().ToString(); });
+            sourceCreatedTime.Invoke(() => { sourceCreatedTime.Text = part.GetCreatedTime().ToString(); });
+            sourceProcssingTime.Invoke(() => { sourceProcssingTime.Text = part.GetProcessingTime().ToString(); });
 
-            _createdList = new(eventList);
-            _createdList.Sort((a, b) => a.GetId().CompareTo(b.GetId()));
-
-
-            _srcConveyorbelt = new(eventList);
-            _srcConveyorbelt.Sort((a, b) => a.GetCreatedTime().CompareTo(b.GetCreatedTime()));
-
-        }
-
-        internal void DrawingCreatedList(int currentTime)
-        {
-            if (_createdList.Count == 0) return;
-            var part = _createdList[0];
-            if (part.GetCreatedTime() != currentTime) return;
-
-            SendPart?.Invoke(part);
-            _createdList.RemoveAt(0);
-        }
-
-        internal void PutPartToConveyorBelt(int currentTime)
-        {
-            if (_srcConveyorbelt.Count == 0) return;
-            var part = _srcConveyorbelt[0];
-
-            if (part.GetCreatedTime() != currentTime) return;
-
-            PutConveyor?.Invoke(part);
-            _srcConveyorbelt.RemoveAt(0);
-        }
-
-        internal int CalcDistance(double ConveyorLength, double Speed, int UiLength)
-        {
-            int distancePerTick = (int)(Speed * UiLength) / (int)ConveyorLength;
-            return distancePerTick;
+            createdParts.Invoke(() =>
+            {
+                createdParts.Rows.Add(part.GetId(), part.GetProcessingTime(), part.GetCreatedTime());
+            });
         }
     }
 }

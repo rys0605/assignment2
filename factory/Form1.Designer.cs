@@ -32,9 +32,9 @@
             startSim = new Button();
             label1 = new Label();
             timer1 = new System.Windows.Forms.Timer(components);
-            lablle1 = new Label();
-            label2 = new Label();
-            label3 = new Label();
+            createdPartId = new Label();
+            createdTime = new Label();
+            processingTime = new Label();
             createdParts = new DataGridView();
             sourcePartId = new Label();
             sourceCreatedTime = new Label();
@@ -47,14 +47,11 @@
             // 
             // startSim
             // 
-            startSim.AutoSize = true;
-            startSim.Font = new Font("Malgun Gothic", 15F);
-            startSim.Location = new Point(22, 21);
+            startSim.Location = new Point(12, 10);
             startSim.Name = "startSim";
-            startSim.Size = new Size(166, 38);
-            startSim.TabIndex = 0;
-            startSim.Text = "start Simulation";
-            startSim.UseVisualStyleBackColor = true;
+            startSim.Size = new Size(162, 77);
+            startSim.TabIndex = 14;
+            startSim.Text = "START ";
             startSim.Click += startSim_Click;
             // 
             // label1
@@ -67,39 +64,35 @@
             label1.TabIndex = 1;
             label1.Text = "Source";
             // 
-            // timer1
+            // createdPartId
             // 
-            timer1.Tick += timer1_Tick;
+            createdPartId.AutoSize = true;
+            createdPartId.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
+            createdPartId.Location = new Point(54, 166);
+            createdPartId.Name = "createdPartId";
+            createdPartId.Size = new Size(72, 21);
+            createdPartId.TabIndex = 2;
+            createdPartId.Text = "PartId : ";
             // 
-            // lablle1
+            // createdTime
             // 
-            lablle1.AutoSize = true;
-            lablle1.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
-            lablle1.Location = new Point(54, 166);
-            lablle1.Name = "lablle1";
-            lablle1.Size = new Size(72, 21);
-            lablle1.TabIndex = 2;
-            lablle1.Text = "PartId : ";
+            createdTime.AutoSize = true;
+            createdTime.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
+            createdTime.Location = new Point(33, 203);
+            createdTime.Name = "createdTime";
+            createdTime.Size = new Size(114, 21);
+            createdTime.TabIndex = 3;
+            createdTime.Text = "createdTime :";
             // 
-            // label2
+            // processingTime
             // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
-            label2.Location = new Point(33, 203);
-            label2.Name = "label2";
-            label2.Size = new Size(114, 21);
-            label2.TabIndex = 3;
-            label2.Text = "createdTime :";
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
-            label3.Location = new Point(22, 241);
-            label3.Name = "label3";
-            label3.Size = new Size(144, 21);
-            label3.TabIndex = 4;
-            label3.Text = "ProcessingTime : ";
+            processingTime.AutoSize = true;
+            processingTime.Font = new Font("Malgun Gothic", 12F, FontStyle.Bold);
+            processingTime.Location = new Point(22, 241);
+            processingTime.Name = "processingTime";
+            processingTime.Size = new Size(144, 21);
+            processingTime.TabIndex = 4;
+            processingTime.Text = "ProcessingTime : ";
             // 
             // createdParts
             // 
@@ -176,9 +169,9 @@
             Controls.Add(sourceCreatedTime);
             Controls.Add(sourcePartId);
             Controls.Add(createdParts);
-            Controls.Add(label3);
-            Controls.Add(label2);
-            Controls.Add(lablle1);
+            Controls.Add(processingTime);
+            Controls.Add(createdTime);
+            Controls.Add(createdPartId);
             Controls.Add(label1);
             Controls.Add(startSim);
             Name = "Form1";
@@ -193,9 +186,9 @@
         private Button startSim;
         private Label label1;
         private System.Windows.Forms.Timer timer1;
-        private Label lablle1;
-        private Label label2;
-        private Label label3;
+        private Label createdPartId;
+        private Label createdTime;
+        private Label processingTime;
         private DataGridView createdParts;
         private Label sourcePartId;
         private Label sourceCreatedTime;
