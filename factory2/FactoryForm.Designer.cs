@@ -1,6 +1,6 @@
 ﻿namespace factory2
 {
-    partial class Form1
+    partial class FactoryForm
     {
         /// <summary>
         ///  Required designer variable.
@@ -155,8 +155,9 @@
             startSim.TabIndex = 15;
             startSim.Text = "start Simulation";
             startSim.UseVisualStyleBackColor = true;
+            startSim.Click += startSim_Click;
             // 
-            // Form1
+            // FactoryForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -173,7 +174,7 @@
             Controls.Add(lablle1);
             Controls.Add(label1);
             Controls.Add(startSim);
-            Name = "Form1";
+            Name = "FactoryForm";
             Text = "Form1";
             ((System.ComponentModel.ISupportInitialize)createdParts).EndInit();
             ResumeLayout(false);
