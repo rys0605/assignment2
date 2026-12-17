@@ -9,7 +9,7 @@ namespace Queueing
     {
         public List<Part> EvenDoneList;
         public event Action<List<Part>> InitializeDrawing;
-        private readonly int _interval;
+        private readonly double _interval;
         public event Action<Time>? Tick;
         Stopwatch sw;
         public enum PortType
@@ -19,7 +19,7 @@ namespace Queueing
         }
         private readonly int _itemCount;
         private int processedCount = 0;
-        public SinkNode(uint id, int interval, int itemCount, string name = "") : base(id, name)
+        public SinkNode(uint id, double interval, int itemCount, string name = "") : base(id, name)
         {
             _itemCount = itemCount;
             EvenDoneList = new List<Part>(itemCount);
