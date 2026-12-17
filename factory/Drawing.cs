@@ -1,10 +1,12 @@
 ﻿using Queueing;
 using Simulation.Engine;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing.Text;
+using System.Security;
 using System.Security.Policy;
 using System.Text;
 
@@ -18,7 +20,7 @@ namespace factory
         private readonly Dictionary<int, MovingBoxDto> _srcToEqpConveyor = new();
         private readonly Dictionary<int, MovingBoxDto> _eqpToSinkConveyor = new();
         private readonly Dictionary<long, Part> _createdPartList = new();
-        private readonly Dictionary<long, int> _workingList = new();
+        private readonly Dictionary<long, (int, Part)> _workingList = new();
         private readonly Queue<Part> _waitingQueue = new();
         private readonly int _srcEqpConveyLength;
         private readonly int _srcEqpConveySpeed;
@@ -127,7 +129,8 @@ namespace factory
             }
 
         }
-        private void DeleteSrcToEqpPart(Part part) {
+        private void DeleteSrcToEqpPart(Part part)
+        {
             var box = _srcToEqpConveyor[(int)part.GetId()];
             box.label.Dispose();
             _srcToEqpConveyor.Remove((int)part.GetId());
@@ -136,13 +139,43 @@ namespace factory
         {
             DeleteSrcToEqpPart(part);
             var ticket = _availableTickets.Min;
-            _workingList[part.GetId()] = ticket;
+            _workingList[part.GetId()] = (ticket, part);
+            _availableTickets.Remove(ticket);
         }
 
         internal void AddWaitingQueue(Part part)
         {
             DeleteSrcToEqpPart(part);
             _waitingQueue.Enqueue(part);
+        }
+
+        internal void DrawingEquipemntWork(List<ProgressBar> progressBars, List<Label> labels, DataGridView waitingList)
+        {
+
+            while (_waitingQueue.TryPeek(out var part))
+            {
+                waitingList.Invoke(() =>
+                {
+                    waitingList.Rows.Add(part.GetId(), part.GetCreatedTime(), part.GetProcessingTime(), part.EquipmentArrviedTime);
+                });
+                _waitingQueue.Dequeue();
+            }
+
+            foreach (var (partId, (ticket, part)) in _workingList) {
+                var bar = progressBars[ticket - 1];
+                var label = labels[ticket - 1];
+                bar.Invoke(() => {
+                    bar.Maximum = (int)part.GetProcessingTime();
+                    if (currentTime - part.EquipmentArrviedTime == (int)part.GetProcessingTime()) return;
+                    bar.Value = (int)(currentTime - part.EquipmentArrviedTime);
+                });
+
+                label.Invoke(() => {
+                    label.Text = $"part ID : {part.GetId()}  progress : {currentTime - part.EquipmentArrviedTime} / {part.GetProcessingTime()}";
+                });
+               
+            }
+
         }
     }
 }
