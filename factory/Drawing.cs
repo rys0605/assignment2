@@ -1,10 +1,12 @@
 ﻿using Queueing;
 using Simulation.Engine;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing.Text;
+using System.Security;
 using System.Security.Policy;
 using System.Text;
 
@@ -18,6 +20,8 @@ namespace factory
         private readonly Dictionary<int, MovingBoxDto> _srcToEqpConveyor = new();
         private readonly Dictionary<int, MovingBoxDto> _eqpToSinkConveyor = new();
         private readonly Dictionary<long, Part> _createdPartList = new();
+        private readonly Dictionary<long, (int, Part)> _workingList = new();
+        private readonly Queue<Part> _waitingQueue = new();
         private readonly int _srcEqpConveyLength;
         private readonly int _srcEqpConveySpeed;
         private readonly int _eqpSinkConveyLength;
@@ -26,6 +30,8 @@ namespace factory
         private readonly int _eqpSinkWidth;
         private readonly int _srcEqpDistance;
         private readonly int _eqpSinkDistance;
+
+        private SortedSet<int> _availableTickets = new SortedSet<int> { 1, 2, 3, 4, 5 };
 
         private readonly List<Dictionary<int, MovingBoxDto>> _allConveyor;
 
@@ -45,7 +51,7 @@ namespace factory
             _eqpSinkDistance = (eqpSinkWidth * eqpSinkConveySpeed) / eqpSinkConveyLength;
         }
 
-        internal void Moving()
+        internal void ConveyorMoving()
         {
             foreach (var list in _allConveyor)
             {
@@ -72,18 +78,6 @@ namespace factory
         {
             _createdPartList.Add(part.GetId(), part);
         }
-        //internal void EqTakenPart(Part part)
-        //{
-        //    var dto = _srcToEqpConveyor[(int)part.GetId()];
-        //    var label = dto.label;
-        //    _mainForm.Invoke(() =>
-        //    {
-        //        _mainForm.Controls.Remove(label);
-        //        label.Dispose();
-        //        label = null;
-        //    });
-        //    _srcToEqpConveyor.Remove((int)part.GetId());
-        //}
 
         internal void DrawingTime(Label sinkTime, Time time)
         {
@@ -132,6 +126,54 @@ namespace factory
                     _srcToEqpConveyor.Add((int)part.GetId(), MovingDto);
                 });
                 _createdPartList.Remove(id);
+            }
+
+        }
+        private void DeleteSrcToEqpPart(Part part)
+        {
+            var box = _srcToEqpConveyor[(int)part.GetId()];
+            box.label.Dispose();
+            _srcToEqpConveyor.Remove((int)part.GetId());
+        }
+        internal void AddWorkginQueue(Part part)
+        {
+            DeleteSrcToEqpPart(part);
+            var ticket = _availableTickets.Min;
+            _workingList[part.GetId()] = (ticket, part);
+            _availableTickets.Remove(ticket);
+        }
+
+        internal void AddWaitingQueue(Part part)
+        {
+            DeleteSrcToEqpPart(part);
+            _waitingQueue.Enqueue(part);
+        }
+
+        internal void DrawingEquipemntWork(List<ProgressBar> progressBars, List<Label> labels, DataGridView waitingList)
+        {
+
+            while (_waitingQueue.TryPeek(out var part))
+            {
+                waitingList.Invoke(() =>
+                {
+                    waitingList.Rows.Add(part.GetId(), part.GetCreatedTime(), part.GetProcessingTime(), part.EquipmentArrviedTime);
+                });
+                _waitingQueue.Dequeue();
+            }
+
+            foreach (var (partId, (ticket, part)) in _workingList) {
+                var bar = progressBars[ticket - 1];
+                var label = labels[ticket - 1];
+                bar.Invoke(() => {
+                    bar.Maximum = (int)part.GetProcessingTime();
+                    if (currentTime - part.EquipmentArrviedTime == (int)part.GetProcessingTime()) return;
+                    bar.Value = (int)(currentTime - part.EquipmentArrviedTime);
+                });
+
+                label.Invoke(() => {
+                    label.Text = $"part ID : {part.GetId()}  progress : {currentTime - part.EquipmentArrviedTime} / {part.GetProcessingTime()}";
+                });
+               
             }
 
         }
