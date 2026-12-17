@@ -17,7 +17,7 @@ namespace factory2
 
         }
 
-        private SinkNode sink;
+        private SyncNode sink;
         private Conveyor eqpConveyor;
         private EquipmentNode eq;
         private Conveyor srcConveyor;
@@ -60,11 +60,12 @@ namespace factory2
             var engine = new SimEngine();
 
             var itemCount = 30;
-            sink = new SinkNode(id: (int)NodeId.SINKNODE, interval: 1, name: "Sink", itemCount: itemCount);
+            sink = new SyncNode(id: (int)NodeId.SINKNODE, doubleSpeed: 2, interval: 1, name: "Sink", itemCount: itemCount);
             eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 10, speed: 2);
             eq = new EquipmentNode(id: (int)NodeId.EQ, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
             srcConveyor = new Conveyor(id: (int)NodeId.SRCCONVEYOR, name: "srcConveyor", length: 10, speed: 1);
             src = new SourceNode(id: (int)NodeId.SRC, interval: 2.0, itemCount: itemCount, srcConveyor: srcConveyor, name: "Source");
+            dr = new DrawingNode(id: (int)NodeId.DRAWINGNODE, name: "Drawing");
 
             srcConveyor.Connect(start: src, end: eq);
             eqpConveyor.Connect(start: eq, end: sink);
