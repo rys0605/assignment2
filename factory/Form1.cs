@@ -44,6 +44,14 @@ namespace factory
             createdParts.Columns["ProcessingTime"].FillWeight = 40;
             createdParts.Columns["CreateAt"].FillWeight = 40;
 
+            waitingList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            waitingList.Rows.Clear();
+            waitingList.Columns.Clear();
+            waitingList.Columns.Add("ID", "ID");
+            waitingList.Columns.Add("ProcessingTime", "ProcessingTime");
+            waitingList.Columns.Add("CreateAt", "CreateAt");
+            waitingList.Columns.Add("EqpArriveTime", "EqpArriveTime");
+
         }
 
         private async void startSim_Click(object sender, EventArgs e)
@@ -66,18 +74,23 @@ namespace factory
                         srcEqpConveyLength: srcConveyor.GetLength(),
                         srcEqpConveySpeed: srcConveyor.GetSpeed(),
                         eqpSinkConveyLength: eqpConveyor.GetLength(),
-                        eqpSinkConveySpeed: eqpConveyor.GetSpeed(), 
-                        srcEqpWidth : srcConveyorBelt.Width,
-                        eqpSinkWidth : 100);
+                        eqpSinkConveySpeed: eqpConveyor.GetSpeed(),
+                        srcEqpWidth: srcConveyorBelt.Width,
+                        eqpSinkWidth: 100);
 
             src.PartCreated += (part) => dr.AddCreatedQueue(part);
-            
+            eq.GoToWorkingQueue += (part) => dr.AddWorkginQueue(part);
+            eq.GoToWaitingQueue += (part) => dr.AddWaitingQueue(part);
 
             sink.Tick += (time) => dr.DrawingTime(SinkTime, time);
             sink.Tick += (time) => dr.DrawingCreatedPart(createdParts, sourcePartId, sourceCreatedTime, sourceProcessingTime);
-            sink.Tick += (_) => dr.Moving();
 
-            //eq.TakenPart += (part) => dr.EqTakenPart(part);
+            //100채우면 뻗음 
+            List<ProgressBar> progressBars = new() { progressBar1, progressBar2, progressBar3, progressBar4, progressBar5 };
+            List<Label> eqpLabels = new() { eqpLabel1, eqpLabel2, eqpLabel3, eqpLabel4, eqpLabel5 };
+
+            sink.Tick += (time) => dr.DrawingEquipemntWork(progressBars, eqpLabels, waitingList);
+            sink.Tick += (_) => dr.ConveyorMoving();
 
             await Task.Run(() =>
             {
