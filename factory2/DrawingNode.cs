@@ -48,6 +48,7 @@ namespace factory2
         internal void AddPopWaitedList(Part waitedPart)
         {
             _popWaitedList.Enqueue(waitedPart);
+
         }
         internal void MovingConveyor(Time time)
         {
@@ -158,6 +159,23 @@ namespace factory2
                 });
 
                 _workingDoneList.Remove(id);
+            }
+
+        }
+
+        internal void DrawingPopWaitingList(DataGridView waitingList)
+        {
+            foreach (var popWaitedPart in _popWaitedList) {
+                _mainForm.Invoke(() =>
+                {
+                    var target = waitingList.Rows
+                    .Cast<DataGridViewRow>()
+                    .FirstOrDefault(r => !r.IsNewRow && (long)r.Cells["Id"].Value == popWaitedPart.GetId());
+
+                    if (target != null) {
+                        waitingList.Rows.Remove(target);
+                    }
+                });
             }
 
         }

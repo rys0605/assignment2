@@ -99,7 +99,9 @@ namespace factory2
                 dr.MovingConveyor(time);
                 dr.DrawingWaitingList(waitingList);
                 dr.DrawingWorkingList(progressBars, eqpLabels, time);
+                dr.DrawingPopWaitingList(waitingList);
                 dr.DrawingWorkingDone(progressBars, eqpLabels, time);
+                
             };
 
             await Task.Run(() =>
@@ -112,9 +114,9 @@ namespace factory2
         private void trackBar_Scroll(object sender, EventArgs e)
         {
             _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
-            speedlbl.Text = $"Speed : {_doubleSpeed.ToString()}";
+            speedlbl.Text = $"Speed : {_doubleSpeed.ToString()} X";
             sync.DoubleSpeed = _doubleSpeed;
-            sync.TickIntervalSec = (double)1.0 / _doubleSpeed;
+            sync.TickIntervalSec = (double)sync.GetInterval() / _doubleSpeed;
         }
 
     }

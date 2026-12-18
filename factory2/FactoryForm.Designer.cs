@@ -59,6 +59,8 @@
             progressBar2 = new ProgressBar();
             progressBar1 = new ProgressBar();
             label4 = new Label();
+            label10 = new Label();
+            label11 = new Label();
             ((System.ComponentModel.ISupportInitialize)createdParts).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar).BeginInit();
             ((System.ComponentModel.ISupportInitialize)waitingList).BeginInit();
@@ -246,7 +248,7 @@
             waitingList.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             waitingList.Location = new Point(617, 506);
             waitingList.Name = "waitingList";
-            waitingList.Size = new Size(357, 433);
+            waitingList.Size = new Size(490, 343);
             waitingList.TabIndex = 42;
             // 
             // label9
@@ -338,17 +340,37 @@
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Malgun Gothic", 20F, FontStyle.Bold);
-            label4.Location = new Point(686, 109);
+            label4.Location = new Point(706, 100);
             label4.Name = "label4";
             label4.Size = new Size(155, 37);
             label4.TabIndex = 31;
             label4.Text = "Equipment";
             // 
+            // label10
+            // 
+            label10.BackColor = SystemColors.ActiveCaption;
+            label10.Location = new Point(893, 119);
+            label10.Name = "label10";
+            label10.Size = new Size(500, 5);
+            label10.TabIndex = 48;
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Font = new Font("Malgun Gothic", 20F, FontStyle.Bold);
+            label11.Location = new Point(1428, 100);
+            label11.Name = "label11";
+            label11.Size = new Size(75, 37);
+            label11.TabIndex = 49;
+            label11.Text = "Sync";
+            // 
             // FactoryForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1557, 984);
+            ClientSize = new Size(2073, 933);
+            Controls.Add(label11);
+            Controls.Add(label10);
             Controls.Add(eqpLabel5);
             Controls.Add(eqpLabel4);
             Controls.Add(eqpLabel3);
@@ -422,5 +444,7 @@
         private ProgressBar progressBar2;
         private ProgressBar progressBar1;
         private Label label4;
+        private Label label10;
+        private Label label11;
     }
 }
