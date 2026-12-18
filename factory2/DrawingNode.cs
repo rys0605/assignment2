@@ -1,13 +1,9 @@
 ﻿using Queueing;
 using Simulation.Engine;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static factory2.Dto;
 using static factory2.FactoryForm;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using ProgressBar = System.Windows.Forms.ProgressBar;
 
 namespace factory2
 {
@@ -15,10 +11,10 @@ namespace factory2
     {
         private readonly Dictionary<long, Part> _createdPartList = new();
         private readonly Dictionary<long, MovingBoxDto> _srcEqpConveyor = new();
-        private readonly Dictionary<long, Part> _waitingList = new();
+        private readonly Queue<Part> _waitingList = new();
 
         private SortedSet<int> _availableTickets = new SortedSet<int> { 1, 2, 3, 4, 5 };
-        private readonly Dictionary<long, (int, Part)> _workingList = new();
+        private readonly Dictionary<int, Part> _workingList = new();
         private readonly Form _mainForm;
         private readonly int _srcEqpMoveDistance;
 
@@ -55,22 +51,19 @@ namespace factory2
 
         internal void AddWorkingList(Part part)
         {
-            //throw new NotImplementedException();
+            var ticket = _availableTickets.Min;
+            _workingList.Add(ticket, part);
+            _availableTickets.Remove(ticket);
         }
 
-        internal void AddWaitingList(Part part, DataGridView waitingList)
+        internal void AddWaitingList(Part part)
         {
-            _waitingList.Add(part.GetId(), part);
-
-            _mainForm.Invoke(() =>
-            {
-
-            });
+            _waitingList.Enqueue(part);
         }
 
         internal void WorkingDone(Part part)
         {
-            //throw new NotImplementedException();
+
         }
 
         internal void PutPartOnConveyor(CreatedPartUi uiSet, int srcEqpDuration, double syncInterval, Label belt)
@@ -102,12 +95,44 @@ namespace factory2
                     box.Refresh();
                     box.BringToFront();
 
-                    var MovingDto = new MovingBoxDto(part, box, (int)NodeId.SRC, (int)NodeId.EQ, belt.Left + belt.Width,  (int)((belt.Width / srcEqpDuration) * syncInterval));
+                    var MovingDto = new MovingBoxDto(part, box, (int)NodeId.SRC, (int)NodeId.EQ, belt.Left + belt.Width, (int)((belt.Width / srcEqpDuration) * syncInterval));
                     _srcEqpConveyor.Add((int)partId, MovingDto);
                 });
                 _createdPartList.Remove(partId);
             }
         }
 
+        internal void DrawingWaitingList(DataGridView waitingList)
+        {
+            while (_waitingList.Count > 0)
+            {
+                var part = _waitingList.Dequeue();
+                _mainForm.Invoke(() =>
+                {
+                    waitingList.Rows.Add(part.GetId(), part.GetCreatedTime(), part.GetProcessingTime(), part.EquipmentArrviedTime);
+                });
+            }
+
+        }
+
+        internal void DrawingWorkingList(List<ProgressBar> progressBars, List<Label> eqpLabels, Time currentTIme)
+        {
+            foreach (var (ticket, part) in _workingList)
+            {
+
+                _mainForm.Invoke(() => {
+                    var bar = progressBars[ticket - 1];
+                    var label = eqpLabels[ticket - 1];
+
+                    int current = (int)(currentTIme - part.EquipmentArrviedTime);
+                    int total = (int)part.GetProcessingTime();
+                    int percent = (total > 0) ? (int)((double)current / total * 100) : 0;
+
+                    label.Text = $"{part.GetId()}  | {current} / {total}";
+                    bar.Value = Math.Clamp(percent, 0, 100);
+
+                });
+            }
+        }
     }
 }
