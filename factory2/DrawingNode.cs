@@ -38,31 +38,33 @@ namespace factory2
             foreach (var (id, dto) in _srcEqpConveyor)
             {
                 if (dto.Part.GetCreatedTime() == time) continue;
-                _mainForm.Invoke(() => {
-                    
+                _mainForm.Invoke(() =>
+                {
+
                     dto.Box.Left += dto.Distance;
-                    if (dto.Box.Left >= dto.BeltXPosition) {
+                    if (dto.Box.Left >= dto.BeltXPosition)
+                    {
                         _mainForm.Controls.Remove(dto.Box);
                         dto.Box.Dispose();
                         _srcEqpConveyor.Remove(dto.Part.GetId());
                     }
-                   
+
                 });
             }
         }
 
-        internal void DrawingWorking(Part part)
+        internal void AddWorkingList(Part part)
         {
             //throw new NotImplementedException();
         }
 
-        internal void Waiting(Part part , DataGridView waitingList)
+        internal void AddWaitingList(Part part, DataGridView waitingList)
         {
             _waitingList.Add(part.GetId(), part);
 
             _mainForm.Invoke(() =>
             {
-                
+
             });
         }
 
@@ -71,9 +73,10 @@ namespace factory2
             //throw new NotImplementedException();
         }
 
-        internal void PutPartOnConveyor(CreatedPartUi uiSet, int srcEqpDuration, Label belt)
+        internal void PutPartOnConveyor(CreatedPartUi uiSet, int srcEqpDuration, double syncInterval, Label belt)
         {
-            foreach (var (partId, part) in _createdPartList) {
+            foreach (var (partId, part) in _createdPartList)
+            {
 
                 _mainForm.Invoke(() =>
                 {
@@ -99,7 +102,7 @@ namespace factory2
                     box.Refresh();
                     box.BringToFront();
 
-                    var MovingDto = new MovingBoxDto(part, box, (int)NodeId.SRC, (int)NodeId.EQ, belt.Left + belt.Width, belt.Width / srcEqpDuration);
+                    var MovingDto = new MovingBoxDto(part, box, (int)NodeId.SRC, (int)NodeId.EQ, belt.Left + belt.Width,  (int)((belt.Width / srcEqpDuration) * syncInterval));
                     _srcEqpConveyor.Add((int)partId, MovingDto);
                 });
                 _createdPartList.Remove(partId);

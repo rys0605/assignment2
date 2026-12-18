@@ -1,7 +1,6 @@
 ﻿
 using Simulation.Engine;
 using System.Diagnostics;
-using System.Timers;
 
 namespace Queueing
 {
@@ -38,6 +37,9 @@ namespace Queueing
 
             ScheduleAfter(_interval, (int)PortType.TICK);
             sw = Stopwatch.StartNew();
+        }
+        public double GetInterval() {
+            return _interval;
         }
         public override void InternalFunction(Time simTime, SimPort port)
         {

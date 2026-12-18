@@ -33,7 +33,7 @@ namespace factory2
             InitializeView();
 
             var itemCount = 30;
-            sync = new SyncNode(id: (int)NodeId.SYNCNODE, doubleSpeed: _doubleSpeed, interval: 2, name: "Sink", itemCount: itemCount);
+            sync = new SyncNode(id: (int)NodeId.SYNCNODE, doubleSpeed: _doubleSpeed, interval: 1, name: "Sink", itemCount: itemCount);
             eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 10, speed: 2);
             eq = new EquipmentNode(id: (int)NodeId.EQ, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
             srcConveyor = new Conveyor(id: (int)NodeId.SRCCONVEYOR, name: "srcConveyor", length: 10, speed: 1);
@@ -85,15 +85,16 @@ namespace factory2
 
             var createdPart = new CreatedPartUi(sourcePartId, sourceCreatedTime, sourceProcessingTime, createdParts, srcConveyorBelt);
             src.PartCreated += (part) => dr.AddCreatedPartList(part);
-            eq.GoToWorkingQueue += (part) => dr.DrawingWorking(part);
-            eq.GoToWaitingQueue += (part) => dr.Waiting(part, waitingList);
+            eq.GoToWorkingQueue += (part) => dr.AddWorkingList(part);
+            eq.GoToWaitingQueue += (part) => dr.AddWaitingList(part, waitingList);
             eq.WorkingDone += (part) => dr.WorkingDone(part);
 
             sync.Tick += (time) =>
             {
                 timelbl.Invoke(() => { timelbl.Text = time.ToString(); });
-                dr.PutPartOnConveyor(createdPart, srcConveyor.GetLength() / srcConveyor.GetSpeed(), srcConveyorBelt);
+                dr.PutPartOnConveyor(createdPart, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
                 dr.MovingConveyor(time);
+                dr.
             };
 
 
