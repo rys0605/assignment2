@@ -24,7 +24,7 @@ namespace factory
         private Conveyor srcConveyor;
         private SourceNode src;
         private Drawing dr;
-
+        
         public Form1()
         {
             InitializeComponent();

@@ -51,12 +51,14 @@ namespace factory2
             createdParts.Rows.Clear();
             createdParts.Columns.Clear();
             createdParts.Columns.Add("ID", "ID");
-            createdParts.Columns.Add("ProcessingTime", "ProcessingTime");
             createdParts.Columns.Add("CreateAt", "CreateAt");
+            createdParts.Columns.Add("ProcessingTime", "ProcessingTime");
+            
 
             createdParts.Columns["ID"].FillWeight = 20;
-            createdParts.Columns["ProcessingTime"].FillWeight = 40;
             createdParts.Columns["CreateAt"].FillWeight = 40;
+            createdParts.Columns["ProcessingTime"].FillWeight = 40;
+            
 
             trackBar.Maximum = 8;
             trackBar.Minimum = 1;
@@ -68,8 +70,8 @@ namespace factory2
             waitingList.Rows.Clear();
             waitingList.Columns.Clear();
             waitingList.Columns.Add("ID", "ID");
-            waitingList.Columns.Add("ProcessingTime", "ProcessingTime");
             waitingList.Columns.Add("CreateAt", "CreateAt");
+            waitingList.Columns.Add("ProcessingTime", "ProcessingTime");
             waitingList.Columns.Add("EqpArriveTime", "EqpArriveTime");
 
         }
@@ -87,7 +89,8 @@ namespace factory2
             src.PartCreated += (part) => dr.AddCreatedPartList(part);
             eq.GoToWorkingQueue += (part) => dr.AddWorkingList(part);
             eq.GoToWaitingQueue += (part) => dr.AddWaitingList(part);
-            //eq.WorkingDone += (part) => dr.WorkingDone(part);
+            eq.WorkingDone += (donePart) => dr.AddDoneList(donePart);
+            eq.PopWaitedList += (waitedPart) => dr.AddPopWaitedList(waitedPart);
 
             sync.Tick += (time) =>
             {
@@ -96,8 +99,8 @@ namespace factory2
                 dr.MovingConveyor(time);
                 dr.DrawingWaitingList(waitingList);
                 dr.DrawingWorkingList(progressBars, eqpLabels, time);
+                dr.DrawingWorkingDone(progressBars, eqpLabels, time);
             };
-
 
             await Task.Run(() =>
             {

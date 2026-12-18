@@ -2,7 +2,6 @@
 using Simulation.Engine;
 using static factory2.Dto;
 using static factory2.FactoryForm;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using ProgressBar = System.Windows.Forms.ProgressBar;
 
 namespace factory2
@@ -12,11 +11,11 @@ namespace factory2
         private readonly Dictionary<long, Part> _createdPartList = new();
         private readonly Dictionary<long, MovingBoxDto> _srcEqpConveyor = new();
         private readonly Queue<Part> _waitingList = new();
-
         private SortedSet<int> _availableTickets = new SortedSet<int> { 1, 2, 3, 4, 5 };
-        private readonly Dictionary<int, Part> _workingList = new();
+        private readonly Dictionary<long, (int, Part)> _workingList = new();
+        private readonly Dictionary<long, Part> _workingDoneList = new();
+        private readonly Queue<Part> _popWaitedList = new();
         private readonly Form _mainForm;
-        private readonly int _srcEqpMoveDistance;
 
         public DrawingNode(uint id, Form form, string name = "") : base(id, name)
         {
@@ -29,6 +28,27 @@ namespace factory2
             _createdPartList.Add(part.GetId(), part);
         }
 
+        internal void AddWorkingList(Part part)
+        {
+            var ticket = _availableTickets.Min;
+            _workingList.Add(part.GetId(), (ticket, part));
+            _availableTickets.Remove(ticket);
+        }
+
+        internal void AddWaitingList(Part part)
+        {
+            _waitingList.Enqueue(part);
+        }
+
+        internal void AddDoneList(Part donePart)
+        {
+            _workingDoneList.Add(donePart.GetId(), donePart);
+        }
+
+        internal void AddPopWaitedList(Part waitedPart)
+        {
+            _popWaitedList.Enqueue(waitedPart);
+        }
         internal void MovingConveyor(Time time)
         {
             foreach (var (id, dto) in _srcEqpConveyor)
@@ -48,24 +68,6 @@ namespace factory2
                 });
             }
         }
-
-        internal void AddWorkingList(Part part)
-        {
-            var ticket = _availableTickets.Min;
-            _workingList.Add(ticket, part);
-            _availableTickets.Remove(ticket);
-        }
-
-        internal void AddWaitingList(Part part)
-        {
-            _waitingList.Enqueue(part);
-        }
-
-        internal void WorkingDone(Part part)
-        {
-
-        }
-
         internal void PutPartOnConveyor(CreatedPartUi uiSet, int srcEqpDuration, double syncInterval, Label belt)
         {
             foreach (var (partId, part) in _createdPartList)
@@ -111,28 +113,53 @@ namespace factory2
                 {
                     waitingList.Rows.Add(part.GetId(), part.GetCreatedTime(), part.GetProcessingTime(), part.EquipmentArrviedTime);
                 });
-            }
 
+            }
         }
 
-        internal void DrawingWorkingList(List<ProgressBar> progressBars, List<Label> eqpLabels, Time currentTIme)
+        internal void DrawingWorkingList(List<ProgressBar> progressBars, List<Label> eqpLabels, Time currentTime)
         {
-            foreach (var (ticket, part) in _workingList)
+            foreach (var (partId, (ticket, part)) in _workingList)
             {
+                int current = (int)(currentTime - (int)part.EquipmentWorkStartTime);
+                int total = (int)part.GetProcessingTime();
+                int percent = (total > 0) ? (int)((double)current / total * 100) : 0;
 
-                _mainForm.Invoke(() => {
+                _mainForm.Invoke(() =>
+                {
                     var bar = progressBars[ticket - 1];
                     var label = eqpLabels[ticket - 1];
-
-                    int current = (int)(currentTIme - part.EquipmentArrviedTime);
-                    int total = (int)part.GetProcessingTime();
-                    int percent = (total > 0) ? (int)((double)current / total * 100) : 0;
-
                     label.Text = $"{part.GetId()}  | {current} / {total}";
                     bar.Value = Math.Clamp(percent, 0, 100);
-
                 });
             }
+        }
+
+        internal void DrawingWorkingDone(List<ProgressBar> progressBars, List<Label> eqpLabels, Time currentTime)
+        {
+            foreach (var (id, part) in _workingDoneList)
+            {
+                var (ticket, dontPart) = _workingList[id];
+                _workingList.Remove(id);
+                _availableTickets.Add(ticket);
+
+                if (_popWaitedList.Count > 0) {
+                    var waitedPart = _popWaitedList.Dequeue();
+                    AddWorkingList(waitedPart);
+                }
+
+                _mainForm.Invoke(() =>
+                {
+                    var bar = progressBars[ticket - 1];
+                    var label = eqpLabels[ticket - 1];
+                    label.Text = "";
+                    bar.Value = 0;
+
+                });
+
+                _workingDoneList.Remove(id);
+            }
+
         }
     }
 }
