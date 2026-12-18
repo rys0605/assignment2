@@ -14,6 +14,7 @@ namespace Queueing
         private readonly Conveyor _conveyor;
         public Action<Part> GoToWaitingQueue;
         public Action<Part> GoToWorkingQueue;
+        public Action<Part> WorkingDone;
         public enum PortType
         {
             TAKEN = 0,
@@ -50,6 +51,7 @@ namespace Queueing
                     _working.Remove(eventPart!.ID, out var DonePart);
                     ArgumentNullException.ThrowIfNull(DonePart);
                     DonePart.EquipmentWorkEndTime = simTime;
+                    WorkingDone?.Invoke(DonePart);
                     //wokring done
                     ProcessCount++;
 

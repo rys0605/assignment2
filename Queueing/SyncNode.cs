@@ -10,11 +10,12 @@ namespace Queueing
         public List<Part> EvenDoneList;
         public event Action<List<Part>> InitializeDrawing;
         private readonly double _interval;
-        public double DoubleSpeed;
+        private readonly double _doubleSpeed;
         //1초 기준 한 tick에 걸리는 시간  = 기준시간(1초) / 배속
-        private readonly double _tickIntervalSec;
+        public double TickIntervalSec;
         public event Action<Time>? Tick;
         Stopwatch sw;
+        Stopwatch waitingWatch;
         public enum PortType
         {
             TAKEN = 0,
@@ -27,8 +28,8 @@ namespace Queueing
             _itemCount = itemCount;
             EvenDoneList = new List<Part>(itemCount);
             _interval = interval;
-            DoubleSpeed = doubleSpeed;
-            _tickIntervalSec = (double)1.0 / DoubleSpeed;
+            _doubleSpeed = doubleSpeed;
+            TickIntervalSec = (double)1.0 / _doubleSpeed;
         }
 
         public override void InitializeNode(EventCalendar evtCal)
@@ -44,7 +45,7 @@ namespace Queueing
             {
 
                 case PortType.TICK:
-                    if (sw.Elapsed.TotalSeconds > _tickIntervalSec)
+                    if (sw.Elapsed.TotalSeconds > TickIntervalSec)
                     {
                         Console.WriteLine($"[{simTime,8}] {Name}  Interval TICK!!stopwatch time : {sw.Elapsed.TotalSeconds} simTIme : {simTime} currentTIme : {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff")}");
                         ScheduleAfter(_interval, (int)PortType.TICK);
@@ -54,24 +55,21 @@ namespace Queueing
                     sw.Stop();
 
                     //배속에 따른 시간 흐름 
-                    double multipleRemaining = _tickIntervalSec - sw.Elapsed.TotalSeconds;
+                    double multipleRemaining = TickIntervalSec - sw.Elapsed.TotalSeconds;
                     Console.WriteLine($"[{simTime,8}] {Name}  Interval TICK!!stopwatch time : {sw.Elapsed.TotalSeconds} multipleRemaining: {multipleRemaining} ms + plus result {sw.Elapsed.TotalSeconds + multipleRemaining} ...  currentTIme : {DateTime.Now}");
 
                     //1초기준 슬립
                     int sleepMs = (int)((multipleRemaining - 0.020) * 1000);
 
-                    if (sleepMs > 0)
+                    SpinWait spin = new SpinWait();
+
+                    waitingWatch= Stopwatch.StartNew();
+                    while (waitingWatch.Elapsed.TotalSeconds < TickIntervalSec)
                     {
-                        Thread.Sleep(sleepMs);
+                        spin.SpinOnce();
                     }
-                    else
-                    {
-                        SpinWait spin = new SpinWait();
-                        while (sw.Elapsed.TotalSeconds < _tickIntervalSec)
-                        {
-                            spin.SpinOnce();
-                        }
-                    }
+                    waitingWatch.Stop();
+
 
                     ScheduleAfter(_interval, (int)PortType.TICK);
                     Tick?.Invoke(simTime);
