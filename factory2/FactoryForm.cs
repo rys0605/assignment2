@@ -1,6 +1,9 @@
 using Queueing;
 using Simulation.Engine;
-using static System.Windows.Forms.LinkLabel;
+using static factory2.Dto;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using ProgressBar = System.Windows.Forms.ProgressBar;
+
 
 namespace factory2
 {
@@ -9,7 +12,7 @@ namespace factory2
         public enum NodeId
         {
             DRAWINGNODE = 6,
-            SINKNODE = 5,
+            SYNCNODE = 5,
             EQPCONVEYOR = 4,
             EQ = 3,
             SRCCONVEYOR = 2,
@@ -17,20 +20,32 @@ namespace factory2
 
         }
 
-        private SyncNode sink;
-        private Conveyor eqpConveyor;
-        private EquipmentNode eq;
-        private Conveyor srcConveyor;
-        private SourceNode src;
-        private DrawingNode dr;
+        private readonly SyncNode sync;
+        private readonly Conveyor eqpConveyor;
+        private readonly EquipmentNode eq;
+        private readonly Conveyor srcConveyor;
+        private readonly SourceNode src;
+        private readonly DrawingNode dr;
+        private double _doubleSpeed = 1;
         public FactoryForm()
         {
             InitializeComponent();
-            SetUpListView();
+            InitializeView();
+
+            var itemCount = 30;
+            sync = new SyncNode(id: (int)NodeId.SYNCNODE, doubleSpeed: _doubleSpeed, interval: 1, name: "Sink", itemCount: itemCount);
+            eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 10, speed: 2);
+            eq = new EquipmentNode(id: (int)NodeId.EQ, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
+            srcConveyor = new Conveyor(id: (int)NodeId.SRCCONVEYOR, name: "srcConveyor", length: 10, speed: 1);
+            src = new SourceNode(id: (int)NodeId.SRC, interval: 2.0, itemCount: itemCount, srcConveyor: srcConveyor, name: "Source");
+            dr = new DrawingNode(id: (int)NodeId.DRAWINGNODE, this, name: "Drawing");
+
+            srcConveyor.Connect(start: src, end: eq);
+            eqpConveyor.Connect(start: eq, end: sync);
+
         }
 
-
-        private void SetUpListView()
+        private void InitializeView()
         {
             createdParts.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             createdParts.Rows.Clear();
@@ -43,13 +58,19 @@ namespace factory2
             createdParts.Columns["ProcessingTime"].FillWeight = 40;
             createdParts.Columns["CreateAt"].FillWeight = 40;
 
-            //waitingList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            //waitingList.Rows.Clear();
-            //waitingList.Columns.Clear();
-            //waitingList.Columns.Add("ID", "ID");
-            //waitingList.Columns.Add("ProcessingTime", "ProcessingTime");
-            //waitingList.Columns.Add("CreateAt", "CreateAt");
-            //waitingList.Columns.Add("EqpArriveTime", "EqpArriveTime");
+            trackBar.Maximum = 8;
+            trackBar.Minimum = 1;
+            trackBar.Value = 4;
+
+            speedlbl.Text = "Speed : 1";
+
+            waitingList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            waitingList.Rows.Clear();
+            waitingList.Columns.Clear();
+            waitingList.Columns.Add("ID", "ID");
+            waitingList.Columns.Add("ProcessingTime", "ProcessingTime");
+            waitingList.Columns.Add("CreateAt", "CreateAt");
+            waitingList.Columns.Add("EqpArriveTime", "EqpArriveTime");
 
         }
 
@@ -57,25 +78,41 @@ namespace factory2
         {
             startSim.Enabled = false;
 
+            List<ProgressBar> progressBars = new() { progressBar1, progressBar2, progressBar3, progressBar4, progressBar5 };
+            List<Label> eqpLabels = new() { eqpLabel1, eqpLabel2, eqpLabel3, eqpLabel4, eqpLabel5 };
+
             var engine = new SimEngine();
 
-            var itemCount = 30;
-            sink = new SyncNode(id: (int)NodeId.SINKNODE, doubleSpeed: 2, interval: 1, name: "Sink", itemCount: itemCount);
-            eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 10, speed: 2);
-            eq = new EquipmentNode(id: (int)NodeId.EQ, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
-            srcConveyor = new Conveyor(id: (int)NodeId.SRCCONVEYOR, name: "srcConveyor", length: 10, speed: 1);
-            src = new SourceNode(id: (int)NodeId.SRC, interval: 2.0, itemCount: itemCount, srcConveyor: srcConveyor, name: "Source");
-            dr = new DrawingNode(id: (int)NodeId.DRAWINGNODE, name: "Drawing");
+            var createdPart = new CreatedPartUi(sourcePartId, sourceCreatedTime, sourceProcessingTime, createdParts, srcConveyorBelt);
+            src.PartCreated += (part) => dr.AddCreatedPartList(part);
+            eq.GoToWorkingQueue += (part) => dr.AddWorkingList(part);
+            eq.GoToWaitingQueue += (part) => dr.AddWaitingList(part, waitingList);
+            eq.WorkingDone += (part) => dr.WorkingDone(part);
 
-            srcConveyor.Connect(start: src, end: eq);
-            eqpConveyor.Connect(start: eq, end: sink);
+            sync.Tick += (time) =>
+            {
+                timelbl.Invoke(() => { timelbl.Text = time.ToString(); });
+                dr.PutPartOnConveyor(createdPart, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
+                dr.MovingConveyor(time);
+
+            };
+
 
             await Task.Run(() =>
             {
-                engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq, eqpConveyor, sink }, Time.Infinity);
+                engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq, eqpConveyor, sync, dr }, Time.Infinity);
                 engine.Run();
             });
 
+
         }
+
+        private void trackBar_Scroll(object sender, EventArgs e)
+        {
+            _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
+            speedlbl.Text = $"Speed : {_doubleSpeed.ToString()}";
+            sync.TickIntervalSec = (double)1.0 / _doubleSpeed;
+        }
+
     }
 }

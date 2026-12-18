@@ -1,4 +1,5 @@
 ﻿using Simulation.Engine;
+using System.Diagnostics;
 
 
 namespace Queueing
@@ -9,7 +10,7 @@ namespace Queueing
         public enum PortType
         {
             TAKEN = 0,
-            WORKING = 1
+            DONE = 1
         }
 
         private readonly int _length;
@@ -49,7 +50,7 @@ namespace Queueing
         {
             switch ((PortType)port.PortType)
             {
-                case PortType.WORKING:
+                case PortType.DONE:
                     if (port.Object is Part part)
                     {
                         Console.WriteLine($"[{simTime,8}] {Name}  : Conveyor moving is done Part ID #{part.GetId()}");
@@ -66,7 +67,7 @@ namespace Queueing
                 case PortType.TAKEN:
                     var part = port.GetParam<Part>("part");
                     Time time = Math.Round((double)(_length / _speed), 2);
-                    SimPort PartPort = new SimPort((int)PortType.WORKING, part, this);
+                    SimPort PartPort = new SimPort((int)PortType.DONE, part, this);
                     ScheduleAfter(time, PartPort);
 
                     break;
