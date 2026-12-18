@@ -9,7 +9,7 @@ namespace Queueing
         public List<Part> EvenDoneList;
         public event Action<List<Part>> InitializeDrawing;
         private readonly double _interval;
-        private readonly double _doubleSpeed;
+        public double DoubleSpeed;
         //1초 기준 한 tick에 걸리는 시간  = 기준시간(1초) / 배속
         public double TickIntervalSec;
         public event Action<Time>? Tick;
@@ -22,13 +22,13 @@ namespace Queueing
         }
         private readonly int _itemCount;
         private int processedCount = 0;
-        public SyncNode(uint id, double interval, double doubleSpeed, int itemCount, string name = "") : base(id, name)
+        public SyncNode(uint id, double interval, double DoubleSpeed, int itemCount, string name = "") : base(id, name)
         {
             _itemCount = itemCount;
             EvenDoneList = new List<Part>(itemCount);
             _interval = interval;
-            _doubleSpeed = doubleSpeed;
-            TickIntervalSec = (double)1.0 / _doubleSpeed;
+            this.DoubleSpeed = DoubleSpeed;
+            TickIntervalSec = (double)1.0 / this.DoubleSpeed;
         }
 
         public override void InitializeNode(EventCalendar evtCal)
@@ -56,11 +56,9 @@ namespace Queueing
                     }
                     sw.Stop();
 
-                    //배속에 따른 시간 흐름 
                     double multipleRemaining = TickIntervalSec - sw.Elapsed.TotalSeconds;
                     Console.WriteLine($"[{simTime,8}] {Name}  Interval TICK!!stopwatch time : {sw.Elapsed.TotalSeconds} multipleRemaining: {multipleRemaining} ms + plus result {sw.Elapsed.TotalSeconds + multipleRemaining} ...  currentTIme : {DateTime.Now}");
 
-                    //1초기준 슬립
                     int sleepMs = (int)((multipleRemaining - 0.020) * 1000);
 
                     SpinWait spin = new SpinWait();

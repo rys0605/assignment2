@@ -94,7 +94,7 @@ namespace factory2
                 timelbl.Invoke(() => { timelbl.Text = time.ToString(); });
                 dr.PutPartOnConveyor(createdPart, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
                 dr.MovingConveyor(time);
-                dr.
+
             };
 
 
