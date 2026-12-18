@@ -36,7 +36,7 @@ namespace Queueing
         {
             base.InitializeNode(evtCal);
 
-            ScheduleAfter(1, (int)PortType.TICK);
+            ScheduleAfter(_interval, (int)PortType.TICK);
             sw = Stopwatch.StartNew();
         }
         public override void InternalFunction(Time simTime, SimPort port)
