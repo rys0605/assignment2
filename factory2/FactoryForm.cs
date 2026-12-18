@@ -33,7 +33,7 @@ namespace factory2
             InitializeView();
 
             var itemCount = 30;
-            sync = new SyncNode(id: (int)NodeId.SYNCNODE, doubleSpeed: _doubleSpeed, interval: 1, name: "Sink", itemCount: itemCount);
+            sync = new SyncNode(id: (int)NodeId.SYNCNODE, DoubleSpeed: _doubleSpeed, interval: 2, name: "Sink", itemCount: itemCount);
             eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 10, speed: 2);
             eq = new EquipmentNode(id: (int)NodeId.EQ, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
             srcConveyor = new Conveyor(id: (int)NodeId.SRCCONVEYOR, name: "srcConveyor", length: 10, speed: 1);
@@ -111,6 +111,7 @@ namespace factory2
         {
             _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
             speedlbl.Text = $"Speed : {_doubleSpeed.ToString()}";
+            sync.DoubleSpeed = _doubleSpeed;
             sync.TickIntervalSec = (double)1.0 / _doubleSpeed;
         }
 

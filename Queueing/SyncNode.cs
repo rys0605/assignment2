@@ -28,7 +28,7 @@ namespace Queueing
             EvenDoneList = new List<Part>(itemCount);
             _interval = interval;
             this.DoubleSpeed = DoubleSpeed;
-            TickIntervalSec = (double)1.0 / this.DoubleSpeed;
+            TickIntervalSec = (double)interval / this.DoubleSpeed;
         }
 
         public override void InitializeNode(EventCalendar evtCal)

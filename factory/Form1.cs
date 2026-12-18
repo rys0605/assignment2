@@ -61,7 +61,7 @@ namespace factory
             var engine = new SimEngine();
 
             var itemCount = 30;
-            sink = new SyncNode(id: (int)NodeId.SINKNODE, interval: 1,doubleSpeed : 2 , name: "Sink", itemCount: itemCount);
+            sink = new SyncNode(id: (int)NodeId.SINKNODE, interval: 1,DoubleSpeed : 2 , name: "Sink", itemCount: itemCount);
             eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 10, speed: 2);
             eq = new EquipmentNode(id: (int)NodeId.EQ, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
             srcConveyor = new Conveyor(id: (int)NodeId.SRCCONVEYOR, name: "srcConveyor", length: 10, speed: 1);
