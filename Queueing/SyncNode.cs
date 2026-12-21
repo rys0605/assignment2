@@ -12,7 +12,8 @@ namespace Queueing
         public double DoubleSpeed;
         //1초 기준 한 tick에 걸리는 시간  = 기준시간(1초) / 배속
         public double TickIntervalSec;
-        public event Action<Time>? Tick;
+        public event Action<Time> Tick;
+        public event Action<Part> PartArrived;
         Stopwatch sw;
         Stopwatch waitingWatch;
         public enum PortType
@@ -90,6 +91,8 @@ namespace Queueing
                     }
                     var part = port.GetParam<Part>("part");
                     processedCount++;
+                    part.EquipmentWorkEndTime = simTime;
+                    PartArrived?.Invoke(part);
                     Console.WriteLine($"[{simTime,8}] {Name}  :[SINK TAKEND JOB FROM CONVEYOR]  Conveyor moving is done Part ID #{part.GetId()}");
                     if (processedCount == _itemCount) break;
 
