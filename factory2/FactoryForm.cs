@@ -33,7 +33,7 @@ namespace factory2
             InitializeView();
 
             var itemCount = 30;
-            sync = new SyncNode(id: (int)NodeId.SYNCNODE, DoubleSpeed: _doubleSpeed, interval: 2, name: "Sink", itemCount: itemCount);
+            sync = new SyncNode(id: (int)NodeId.SYNCNODE, DoubleSpeed: _doubleSpeed, interval: 1, name: "Sink", itemCount: itemCount);
             eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 10, speed: 2);
             eq = new EquipmentNode(id: (int)NodeId.EQ, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
             srcConveyor = new Conveyor(id: (int)NodeId.SRCCONVEYOR, name: "srcConveyor", length: 10, speed: 1);
@@ -51,12 +51,14 @@ namespace factory2
             createdParts.Rows.Clear();
             createdParts.Columns.Clear();
             createdParts.Columns.Add("ID", "ID");
-            createdParts.Columns.Add("ProcessingTime", "ProcessingTime");
             createdParts.Columns.Add("CreateAt", "CreateAt");
+            createdParts.Columns.Add("ProcessingTime", "ProcessingTime");
+            
 
             createdParts.Columns["ID"].FillWeight = 20;
-            createdParts.Columns["ProcessingTime"].FillWeight = 40;
             createdParts.Columns["CreateAt"].FillWeight = 40;
+            createdParts.Columns["ProcessingTime"].FillWeight = 40;
+            
 
             trackBar.Maximum = 8;
             trackBar.Minimum = 1;
@@ -68,8 +70,8 @@ namespace factory2
             waitingList.Rows.Clear();
             waitingList.Columns.Clear();
             waitingList.Columns.Add("ID", "ID");
-            waitingList.Columns.Add("ProcessingTime", "ProcessingTime");
             waitingList.Columns.Add("CreateAt", "CreateAt");
+            waitingList.Columns.Add("ProcessingTime", "ProcessingTime");
             waitingList.Columns.Add("EqpArriveTime", "EqpArriveTime");
 
         }
@@ -86,33 +88,35 @@ namespace factory2
             var createdPart = new CreatedPartUi(sourcePartId, sourceCreatedTime, sourceProcessingTime, createdParts, srcConveyorBelt);
             src.PartCreated += (part) => dr.AddCreatedPartList(part);
             eq.GoToWorkingQueue += (part) => dr.AddWorkingList(part);
-            eq.GoToWaitingQueue += (part) => dr.AddWaitingList(part, waitingList);
-            eq.WorkingDone += (part) => dr.WorkingDone(part);
+            eq.GoToWaitingQueue += (part) => dr.AddWaitingList(part);
+            eq.WorkingDone += (donePart) => dr.AddDoneList(donePart);
+            eq.PopWaitedList += (waitedPart) => dr.AddPopWaitedList(waitedPart);
 
             sync.Tick += (time) =>
             {
                 timelbl.Invoke(() => { timelbl.Text = time.ToString(); });
                 dr.PutPartOnConveyor(createdPart, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
                 dr.MovingConveyor(time);
-
+                dr.DrawingWaitingList(waitingList);
+                dr.DrawingWorkingList(progressBars, eqpLabels, time);
+                dr.DrawingPopWaitingList(waitingList);
+                dr.DrawingWorkingDone(progressBars, eqpLabels, time);
+                
             };
-
 
             await Task.Run(() =>
             {
                 engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq, eqpConveyor, sync, dr }, Time.Infinity);
                 engine.Run();
             });
-
-
         }
 
         private void trackBar_Scroll(object sender, EventArgs e)
         {
             _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
-            speedlbl.Text = $"Speed : {_doubleSpeed.ToString()}";
+            speedlbl.Text = $"Speed : {_doubleSpeed.ToString()} X";
             sync.DoubleSpeed = _doubleSpeed;
-            sync.TickIntervalSec = (double)1.0 / _doubleSpeed;
+            sync.TickIntervalSec = (double)sync.GetInterval() / _doubleSpeed;
         }
 
     }

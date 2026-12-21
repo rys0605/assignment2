@@ -15,6 +15,7 @@ namespace Queueing
         public Action<Part> GoToWaitingQueue;
         public Action<Part> GoToWorkingQueue;
         public Action<Part> WorkingDone;
+        public Action<Part> PopWaitedList;
         public enum PortType
         {
             TAKEN = 0,
@@ -52,16 +53,15 @@ namespace Queueing
                     ArgumentNullException.ThrowIfNull(DonePart);
                     DonePart.EquipmentWorkEndTime = simTime;
                     WorkingDone?.Invoke(DonePart);
-                    //wokring done
                     ProcessCount++;
 
                     if (_waiting.Count > 0)
                     {
                         var WaitedPart = _waiting.Dequeue();
-                        //waitingQueue에서 빠짐
                         _working[WaitedPart.ID] = WaitedPart;
                         SimPort PartPort = new SimPort((int)PortType.CONSUME, WaitedPart, this);
-                        //workingQueue로 드감
+                        PopWaitedList?.Invoke(WaitedPart);
+                        WaitedPart.EquipmentWorkStartTime = simTime;
                         ScheduleAfter(WaitedPart.GetProcessingTime(), PartPort);
                         Console.WriteLine($"[PUSH FROM WAITING QUEUE] push the Part Id {WaitedPart.GetId()} and Put Working List WorkingListCount : {_working.Count}");
                     }
@@ -83,15 +83,15 @@ namespace Queueing
                     {
                         _waiting.Enqueue(part);
                         GoToWaitingQueue?.Invoke(part);
-                        Debug.WriteLine($"WARNING!!! FULLL[{simTime,8}] {Name} The Queue is full!! push the Waiting Queue part# {part.GetId()} And WaitingQueue Size : {_waiting.Count}");
+                        Console.WriteLine($"WARNING!!! FULLL[{simTime,8}] {Name} The Queue is full!! push the Waiting Queue part# {part.GetId()} And WaitingQueue Size : {_waiting.Count}");
                         return;
                     }
                     SimPort PartPort = new SimPort((int)PortType.CONSUME, part, this);
-                    
+                    part.EquipmentWorkStartTime = simTime;
                     ScheduleAfter(part.GetProcessingTime(), PartPort);
                     _working[part.ID] = part;
                     GoToWorkingQueue?.Invoke(part);
-                    Debug.WriteLine($"=========[{simTime,8}] {Name}   <Conveyor Moving DONE>: got Part ID #{part.GetId()}");
+                    Console.WriteLine($"=========[{simTime,8}] {Name}   <Conveyor Moving DONE>: got Part ID #{part.GetId()}");
                     break;
             }
         }
