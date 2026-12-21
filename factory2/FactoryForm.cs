@@ -31,10 +31,11 @@ namespace factory2
         {
             InitializeComponent();
             InitializeView();
+           
 
             var itemCount = 30;
             sync = new SyncNode(id: (int)NodeId.SYNCNODE, DoubleSpeed: _doubleSpeed, interval: 1, name: "Sink", itemCount: itemCount);
-            eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 10, speed: 2);
+            eqpConveyor = new Conveyor(id: (int)NodeId.EQPCONVEYOR, name: "eqpConveyor", length: 20, speed: 1);
             eq = new EquipmentNode(id: (int)NodeId.EQ, name: "Equipment", eqpConveyor: eqpConveyor, workingSize: 5);
             srcConveyor = new Conveyor(id: (int)NodeId.SRCCONVEYOR, name: "srcConveyor", length: 10, speed: 1);
             src = new SourceNode(id: (int)NodeId.SRC, interval: 2.0, itemCount: itemCount, srcConveyor: srcConveyor, name: "Source");
@@ -72,7 +73,30 @@ namespace factory2
             waitingList.Columns.Add("ID", "ID");
             waitingList.Columns.Add("CreateAt", "CreateAt");
             waitingList.Columns.Add("ProcessingTime", "ProcessingTime");
-            waitingList.Columns.Add("EqpArriveTime", "EqpArriveTime");
+            waitingList.Columns.Add("EqpArrivedTime", "EqpArrivedTime");
+
+            waitingList.Columns["ID"].FillWeight = 10;
+            waitingList.Columns["CreateAt"].FillWeight = 30;
+            waitingList.Columns["ProcessingTime"].FillWeight = 30;
+            waitingList.Columns["EqpArrivedTime"].FillWeight = 30;
+
+
+
+
+            syncList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            syncList.Rows.Clear();
+            syncList.Columns.Clear();
+            syncList.Columns.Add("ID", "ID");
+            syncList.Columns.Add("CreateAt", "CreateAt");
+            syncList.Columns.Add("ProcessingTime", "ProcessingTime");
+            syncList.Columns.Add("EqpArrivedTime", "EqpArrivedTime");
+            syncList.Columns.Add("syncArrivedTime", "syncArrivedTime");
+
+            syncList.Columns["ID"].FillWeight = 10;
+            syncList.Columns["CreateAt"].FillWeight = 23;
+            syncList.Columns["ProcessingTime"].FillWeight = 23;
+            syncList.Columns["EqpArrivedTime"].FillWeight = 23;
+            syncList.Columns["syncArrivedTime"].FillWeight = 23;
 
         }
 
@@ -91,6 +115,7 @@ namespace factory2
             eq.GoToWaitingQueue += (part) => dr.AddWaitingList(part);
             eq.WorkingDone += (donePart) => dr.AddDoneList(donePart);
             eq.PopWaitedList += (waitedPart) => dr.AddPopWaitedList(waitedPart);
+            sync.PartArrived += (part) => dr.AddSyncArrivedList(part);
 
             sync.Tick += (time) =>
             {
@@ -100,7 +125,8 @@ namespace factory2
                 dr.DrawingWaitingList(waitingList);
                 dr.DrawingWorkingList(progressBars, eqpLabels, time);
                 dr.DrawingPopWaitingList(waitingList);
-                dr.DrawingWorkingDone(progressBars, eqpLabels, time);
+                dr.DrawingWorkingDone(progressBars, eqpLabels, time, eqpConveyor.GetLength()/ eqpConveyor.GetSpeed(), sync.GetInterval(), eqpConveyorBelt);
+                dr.DrawingSyncList(syncList);
                 
             };
 

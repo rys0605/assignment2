@@ -59,11 +59,13 @@
             progressBar2 = new ProgressBar();
             progressBar1 = new ProgressBar();
             label4 = new Label();
-            label10 = new Label();
+            eqpConveyorBelt = new Label();
             label11 = new Label();
+            syncList = new DataGridView();
             ((System.ComponentModel.ISupportInitialize)createdParts).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar).BeginInit();
             ((System.ComponentModel.ISupportInitialize)waitingList).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)syncList).BeginInit();
             SuspendLayout();
             // 
             // timelbl
@@ -346,13 +348,13 @@
             label4.TabIndex = 31;
             label4.Text = "Equipment";
             // 
-            // label10
+            // eqpConveyorBelt
             // 
-            label10.BackColor = SystemColors.ActiveCaption;
-            label10.Location = new Point(893, 119);
-            label10.Name = "label10";
-            label10.Size = new Size(500, 5);
-            label10.TabIndex = 48;
+            eqpConveyorBelt.BackColor = SystemColors.ActiveCaption;
+            eqpConveyorBelt.Location = new Point(893, 122);
+            eqpConveyorBelt.Name = "eqpConveyorBelt";
+            eqpConveyorBelt.Size = new Size(500, 5);
+            eqpConveyorBelt.TabIndex = 48;
             // 
             // label11
             // 
@@ -364,13 +366,22 @@
             label11.TabIndex = 49;
             label11.Text = "Sync";
             // 
+            // syncList
+            // 
+            syncList.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            syncList.Location = new Point(1428, 163);
+            syncList.Name = "syncList";
+            syncList.Size = new Size(604, 686);
+            syncList.TabIndex = 50;
+            // 
             // FactoryForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(2073, 933);
+            Controls.Add(syncList);
             Controls.Add(label11);
-            Controls.Add(label10);
+            Controls.Add(eqpConveyorBelt);
             Controls.Add(eqpLabel5);
             Controls.Add(eqpLabel4);
             Controls.Add(eqpLabel3);
@@ -407,6 +418,7 @@
             ((System.ComponentModel.ISupportInitialize)createdParts).EndInit();
             ((System.ComponentModel.ISupportInitialize)trackBar).EndInit();
             ((System.ComponentModel.ISupportInitialize)waitingList).EndInit();
+            ((System.ComponentModel.ISupportInitialize)syncList).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -444,7 +456,8 @@
         private ProgressBar progressBar2;
         private ProgressBar progressBar1;
         private Label label4;
-        private Label label10;
+        private Label eqpConveyorBelt;
         private Label label11;
+        private DataGridView syncList;
     }
 }
