@@ -1,8 +1,11 @@
 using Queueing;
 using Simulation.Engine;
+using System.Diagnostics;
 using static factory2.Dto;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 using ProgressBar = System.Windows.Forms.ProgressBar;
+
 
 
 namespace factory2
@@ -26,12 +29,26 @@ namespace factory2
         private readonly Conveyor srcConveyor;
         private readonly SourceNode src;
         private readonly DrawingNode dr;
+        private readonly System.Windows.Forms.Timer _timer = new();
         private double _doubleSpeed = 1;
+
+        private int tickSec = 1000;
+        private List<ProgressBar> _progressBars;
+        private List<Label> _eqpLabels;
+        private CreatedPartUi _createdParts;
+
+        private double totalSec = 0;
+        private double _lastMs = 0;
+        private Stopwatch _sw = new Stopwatch();
+        private double _accumulatedMs = 0;
         public FactoryForm()
         {
             InitializeComponent();
             InitializeView();
-           
+
+            _progressBars = new() { progressBar1, progressBar2, progressBar3, progressBar4, progressBar5 };
+            _eqpLabels = new() { eqpLabel1, eqpLabel2, eqpLabel3, eqpLabel4, eqpLabel5 };
+            _createdParts = new CreatedPartUi(sourcePartId, sourceCreatedTime, sourceProcessingTime, createdParts, srcConveyorBelt);
 
             var itemCount = 30;
             sync = new SyncNode(id: (int)NodeId.SYNCNODE, DoubleSpeed: _doubleSpeed, interval: 1, name: "Sink", itemCount: itemCount);
@@ -44,6 +61,8 @@ namespace factory2
             srcConveyor.Connect(start: src, end: eq);
             eqpConveyor.Connect(start: eq, end: sync);
 
+            _timer.Interval = tickSec;
+            _timer.Tick += Timer_Tick;
         }
 
         private void InitializeView()
@@ -54,14 +73,14 @@ namespace factory2
             createdParts.Columns.Add("ID", "ID");
             createdParts.Columns.Add("CreateAt", "CreateAt");
             createdParts.Columns.Add("ProcessingTime", "ProcessingTime");
-            
+
 
             createdParts.Columns["ID"].FillWeight = 20;
             createdParts.Columns["CreateAt"].FillWeight = 40;
             createdParts.Columns["ProcessingTime"].FillWeight = 40;
-            
 
-            trackBar.Maximum = 8;
+
+            trackBar.Maximum = 103;
             trackBar.Minimum = 1;
             trackBar.Value = 4;
 
@@ -79,9 +98,6 @@ namespace factory2
             waitingList.Columns["CreateAt"].FillWeight = 30;
             waitingList.Columns["ProcessingTime"].FillWeight = 30;
             waitingList.Columns["EqpArrivedTime"].FillWeight = 30;
-
-
-
 
             syncList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             syncList.Rows.Clear();
@@ -102,14 +118,12 @@ namespace factory2
 
         private async void startSim_Click(object sender, EventArgs e)
         {
+            _timer.Start();
+            _sw.Start();
             startSim.Enabled = false;
-
-            List<ProgressBar> progressBars = new() { progressBar1, progressBar2, progressBar3, progressBar4, progressBar5 };
-            List<Label> eqpLabels = new() { eqpLabel1, eqpLabel2, eqpLabel3, eqpLabel4, eqpLabel5 };
 
             var engine = new SimEngine();
 
-            var createdPart = new CreatedPartUi(sourcePartId, sourceCreatedTime, sourceProcessingTime, createdParts, srcConveyorBelt);
             src.PartCreated += (part) => dr.AddCreatedPartList(part);
             eq.GoToWorkingQueue += (part) => dr.AddWorkingList(part);
             eq.GoToWaitingQueue += (part) => dr.AddWaitingList(part);
@@ -117,33 +131,99 @@ namespace factory2
             eq.PopWaitedList += (waitedPart) => dr.AddPopWaitedList(waitedPart);
             sync.PartArrived += (part) => dr.AddSyncArrivedList(part);
 
-            sync.Tick += (time) =>
-            {
-                timelbl.Invoke(() => { timelbl.Text = time.ToString(); });
-                dr.PutPartOnConveyor(createdPart, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
-                dr.MovingConveyor(time);
-                dr.DrawingWaitingList(waitingList);
-                dr.DrawingWorkingList(progressBars, eqpLabels, time);
-                dr.DrawingPopWaitingList(waitingList);
-                dr.DrawingWorkingDone(progressBars, eqpLabels, time, eqpConveyor.GetLength()/ eqpConveyor.GetSpeed(), sync.GetInterval(), eqpConveyorBelt);
-                dr.DrawingSyncList(syncList);
-                
-            };
-
             await Task.Run(() =>
             {
-                engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq, eqpConveyor, sync, dr }, Time.Infinity);
+                engine.ReadyEngine(new SimNode[] { src, srcConveyor, eq, eqpConveyor, sync, dr }, Simulation.Engine.Time.Infinity);
                 engine.Run();
             });
         }
 
         private void trackBar_Scroll(object sender, EventArgs e)
         {
-            _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
+            if (trackBar.Value < 5 && trackBar.Value > 0)
+            {
+                _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
+            }
+            else if (trackBar.Value >= 5)
+            {
+                _doubleSpeed = 1 + (1 * (trackBar.Value - 4));
+            }
+
+            speedlbl.Text = $"Speed : {_doubleSpeed.ToString()} X";
+
+        }
+
+        private void Timer_Tick(object sender, EventArgs e)
+        {
+            _timer.Stop();
+
+            try
+            {
+                double nowMs = _sw.Elapsed.TotalMilliseconds;
+                double deltaMs = nowMs - _lastMs;
+                _lastMs = nowMs;
+
+                totalSec += deltaMs;
+                int steps = (int)(_accumulatedMs / tickSec);
+                _accumulatedMs += deltaMs;
+                if (tickSec > 20)
+                {
+                    steps = 1;
+                }
+
+
+                if (steps > 0)
+                {
+                    _accumulatedMs -= steps * tickSec;
+                    for (int i = 0; i < steps; i++)
+                    {
+                        Simulation.Engine.Time currentSimTime = sync.GetCurrentTime();
+                        dr.PutPartOnConveyor(_createdParts, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
+                        dr.MovingConveyor(currentSimTime);
+                        dr.DrawingWaitingList(waitingList);
+                        dr.DrawingWorkingDone(_progressBars, _eqpLabels, currentSimTime, eqpConveyor.GetLength() / eqpConveyor.GetSpeed(), sync.GetInterval(), eqpConveyorBelt);
+                        dr.DrawingWorkingList(_progressBars, _eqpLabels, currentSimTime);
+                        dr.DrawingPopWaitingList(waitingList);
+                        dr.DrawingSyncList(syncList);
+                    }
+
+                }
+                timelbl.Text = $"{(totalSec / 1000.0):F2}s";
+                simTimelbl.Text = $"{sync.GetCurrentTime()}";
+            }
+            finally
+            {
+                _timer.Start();
+            }
+        }
+
+        private void trackBar_MouseUp(object sender, MouseEventArgs e)
+        {
+            _accumulatedMs = 0;
+            _lastMs = _sw.Elapsed.TotalMilliseconds;
+
+            if (trackBar.Value < 5 && trackBar.Value > 0)
+            {
+                _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
+                tickSec = (int)(((double)sync.GetInterval() / _doubleSpeed) * 1000);
+                _timer.Interval = tickSec;
+            }
+            else if (trackBar.Value >= 5)
+            {
+                _doubleSpeed = 1 + (1 * (trackBar.Value - 4));
+                tickSec = (int)(((double)sync.GetInterval() / _doubleSpeed) * 1000);
+                _timer.Interval = tickSec;
+
+                if (trackBar.Value >= 53)
+                {
+                    tickSec = 20;
+                    _timer.Interval = 20;
+                }
+            }
+
             speedlbl.Text = $"Speed : {_doubleSpeed.ToString()} X";
             sync.DoubleSpeed = _doubleSpeed;
             sync.TickIntervalSec = (double)sync.GetInterval() / _doubleSpeed;
         }
-
     }
 }

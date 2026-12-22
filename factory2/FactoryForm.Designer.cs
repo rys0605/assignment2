@@ -28,9 +28,10 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             timelbl = new Label();
             srcConveyorBelt = new Label();
-            currentTime = new Label();
+            RealTime = new Label();
             sourceProcessingTime = new Label();
             sourceCreatedTime = new Label();
             sourcePartId = new Label();
@@ -62,6 +63,9 @@
             eqpConveyorBelt = new Label();
             label11 = new Label();
             syncList = new DataGridView();
+            timer1 = new System.Windows.Forms.Timer(components);
+            simTime = new Label();
+            simTimelbl = new Label();
             ((System.ComponentModel.ISupportInitialize)createdParts).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar).BeginInit();
             ((System.ComponentModel.ISupportInitialize)waitingList).BeginInit();
@@ -85,15 +89,15 @@
             srcConveyorBelt.Size = new Size(500, 5);
             srcConveyorBelt.TabIndex = 25;
             // 
-            // currentTime
+            // RealTime
             // 
-            currentTime.AutoSize = true;
-            currentTime.Font = new Font("Malgun Gothic", 20F, FontStyle.Bold);
-            currentTime.Location = new Point(222, 19);
-            currentTime.Name = "currentTime";
-            currentTime.Size = new Size(172, 37);
-            currentTime.TabIndex = 24;
-            currentTime.Text = "currentTime";
+            RealTime.AutoSize = true;
+            RealTime.Font = new Font("Malgun Gothic", 20F, FontStyle.Bold);
+            RealTime.Location = new Point(222, 19);
+            RealTime.Name = "RealTime";
+            RealTime.Size = new Size(135, 37);
+            RealTime.TabIndex = 24;
+            RealTime.Text = "RealTime";
             // 
             // sourceProcessingTime
             // 
@@ -184,17 +188,18 @@
             // 
             // trackBar
             // 
-            trackBar.Location = new Point(906, 11);
+            trackBar.Location = new Point(1389, 11);
             trackBar.Name = "trackBar";
             trackBar.Size = new Size(639, 45);
             trackBar.TabIndex = 27;
             trackBar.Scroll += trackBar_Scroll;
+            trackBar.MouseUp += trackBar_MouseUp;
             // 
             // speedlbl
             // 
             speedlbl.AutoSize = true;
             speedlbl.Font = new Font("Malgun Gothic", 15F, FontStyle.Bold, GraphicsUnit.Point, 129);
-            speedlbl.Location = new Point(751, 9);
+            speedlbl.Location = new Point(1234, 9);
             speedlbl.Name = "speedlbl";
             speedlbl.Size = new Size(90, 28);
             speedlbl.TabIndex = 28;
@@ -374,11 +379,32 @@
             syncList.Size = new Size(604, 686);
             syncList.TabIndex = 50;
             // 
+            // simTime
+            // 
+            simTime.AutoSize = true;
+            simTime.Font = new Font("Malgun Gothic", 20F, FontStyle.Bold);
+            simTime.Location = new Point(680, 19);
+            simTime.Name = "simTime";
+            simTime.Size = new Size(127, 37);
+            simTime.TabIndex = 51;
+            simTime.Text = "SimTime";
+            // 
+            // simTimelbl
+            // 
+            simTimelbl.AutoSize = true;
+            simTimelbl.Font = new Font("Malgun Gothic", 20F, FontStyle.Bold);
+            simTimelbl.Location = new Point(796, 19);
+            simTimelbl.Name = "simTimelbl";
+            simTimelbl.Size = new Size(0, 37);
+            simTimelbl.TabIndex = 52;
+            // 
             // FactoryForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(2073, 933);
+            Controls.Add(simTimelbl);
+            Controls.Add(simTime);
             Controls.Add(syncList);
             Controls.Add(label11);
             Controls.Add(eqpConveyorBelt);
@@ -403,7 +429,7 @@
             Controls.Add(trackBar);
             Controls.Add(timelbl);
             Controls.Add(srcConveyorBelt);
-            Controls.Add(currentTime);
+            Controls.Add(RealTime);
             Controls.Add(sourceProcessingTime);
             Controls.Add(sourceCreatedTime);
             Controls.Add(sourcePartId);
@@ -427,7 +453,7 @@
 
         private Label timelbl;
         private Label srcConveyorBelt;
-        private Label currentTime;
+        private Label RealTime;
         private Label sourceProcessingTime;
         private Label sourceCreatedTime;
         private Label sourcePartId;
@@ -459,5 +485,8 @@
         private Label eqpConveyorBelt;
         private Label label11;
         private DataGridView syncList;
+        private System.Windows.Forms.Timer timer1;
+        private Label simTime;
+        private Label simTimelbl;
     }
 }
