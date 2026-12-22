@@ -16,6 +16,7 @@ namespace Queueing
         public event Action<Part> PartArrived;
         Stopwatch sw;
         Stopwatch waitingWatch;
+        private Time _currentSimTime;
         public enum PortType
         {
             TAKEN = 0,
@@ -30,6 +31,7 @@ namespace Queueing
             _interval = interval;
             this.DoubleSpeed = DoubleSpeed;
             TickIntervalSec = (double)interval / this.DoubleSpeed;
+            
         }
 
         public override void InitializeNode(EventCalendar evtCal)
@@ -38,6 +40,10 @@ namespace Queueing
 
             ScheduleAfter(_interval, (int)PortType.TICK);
             sw = Stopwatch.StartNew();
+            _currentSimTime = 0;
+        }
+        public Time GetCurrentTime() {
+            return _currentSimTime;
         }
         public double GetInterval() {
             return _interval;
@@ -46,8 +52,8 @@ namespace Queueing
         {
             switch ((PortType)port.PortType)
             {
-
                 case PortType.TICK:
+                    _currentSimTime = simTime;
                     if (sw.Elapsed.TotalSeconds > TickIntervalSec)
                     {
                         Console.WriteLine($"[{simTime,8}] {Name}  Interval TICK!!stopwatch time : {sw.Elapsed.TotalSeconds} simTIme : {simTime} currentTIme : {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff")}");
