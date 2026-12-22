@@ -99,9 +99,6 @@ namespace factory2
             waitingList.Columns["ProcessingTime"].FillWeight = 30;
             waitingList.Columns["EqpArrivedTime"].FillWeight = 30;
 
-
-
-
             syncList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             syncList.Rows.Clear();
             syncList.Columns.Clear();
@@ -143,11 +140,6 @@ namespace factory2
 
         private void trackBar_Scroll(object sender, EventArgs e)
         {
-
-            _accumulatedMs = 0;
-            _lastMs = _sw.Elapsed.TotalMilliseconds;
-
-
             if (trackBar.Value < 5 && trackBar.Value > 0)
             {
                 _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
@@ -155,26 +147,18 @@ namespace factory2
             else if (trackBar.Value >= 5)
             {
                 _doubleSpeed = 1 + (1 * (trackBar.Value - 4));
-                tickSec = (int)(((double)sync.GetInterval() / _doubleSpeed) * 1000);
-                _timer.Interval = tickSec;
-
-                if (trackBar.Value >= 53) { //고속모드일때 세팅
-                    tickSec = 20;
-                    _timer.Interval = 20;
-                }
-
             }
 
             speedlbl.Text = $"Speed : {_doubleSpeed.ToString()} X";
-            sync.DoubleSpeed = _doubleSpeed;
-            sync.TickIntervalSec = (double)sync.GetInterval() / _doubleSpeed;
+
         }
 
         private void Timer_Tick(object sender, EventArgs e)
         {
             _timer.Stop();
 
-            try {
+            try
+            {
                 double nowMs = _sw.Elapsed.TotalMilliseconds;
                 double deltaMs = nowMs - _lastMs;
                 _lastMs = nowMs;
@@ -182,10 +166,11 @@ namespace factory2
                 totalSec += deltaMs;
                 int steps = (int)(_accumulatedMs / tickSec);
                 _accumulatedMs += deltaMs;
-                if (tickSec > 20) {
+                if (tickSec > 20)
+                {
                     steps = 1;
                 }
-                
+
 
                 if (steps > 0)
                 {
@@ -196,8 +181,8 @@ namespace factory2
                         dr.PutPartOnConveyor(_createdParts, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
                         dr.MovingConveyor(currentSimTime);
                         dr.DrawingWaitingList(waitingList);
-                        dr.DrawingWorkingList(_progressBars, _eqpLabels, currentSimTime);
                         dr.DrawingWorkingDone(_progressBars, _eqpLabels, currentSimTime, eqpConveyor.GetLength() / eqpConveyor.GetSpeed(), sync.GetInterval(), eqpConveyorBelt);
+                        dr.DrawingWorkingList(_progressBars, _eqpLabels, currentSimTime);
                         dr.DrawingPopWaitingList(waitingList);
                         dr.DrawingSyncList(syncList);
                     }
@@ -205,11 +190,40 @@ namespace factory2
                 }
                 timelbl.Text = $"{(totalSec / 1000.0):F2}s";
                 simTimelbl.Text = $"{sync.GetCurrentTime()}";
-
-
-            } finally {
+            }
+            finally
+            {
                 _timer.Start();
             }
+        }
+
+        private void trackBar_MouseUp(object sender, MouseEventArgs e)
+        {
+            _accumulatedMs = 0;
+            _lastMs = _sw.Elapsed.TotalMilliseconds;
+
+            if (trackBar.Value < 5 && trackBar.Value > 0)
+            {
+                _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
+                tickSec = (int)(((double)sync.GetInterval() / _doubleSpeed) * 1000);
+                _timer.Interval = tickSec;
+            }
+            else if (trackBar.Value >= 5)
+            {
+                _doubleSpeed = 1 + (1 * (trackBar.Value - 4));
+                tickSec = (int)(((double)sync.GetInterval() / _doubleSpeed) * 1000);
+                _timer.Interval = tickSec;
+
+                if (trackBar.Value >= 53)
+                {
+                    tickSec = 20;
+                    _timer.Interval = 20;
+                }
+            }
+
+            speedlbl.Text = $"Speed : {_doubleSpeed.ToString()} X";
+            sync.DoubleSpeed = _doubleSpeed;
+            sync.TickIntervalSec = (double)sync.GetInterval() / _doubleSpeed;
         }
     }
 }

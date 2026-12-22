@@ -193,6 +193,7 @@
             trackBar.Size = new Size(639, 45);
             trackBar.TabIndex = 27;
             trackBar.Scroll += trackBar_Scroll;
+            trackBar.MouseUp += trackBar_MouseUp;
             // 
             // speedlbl
             // 
