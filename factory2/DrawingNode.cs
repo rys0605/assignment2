@@ -84,11 +84,12 @@ namespace factory2
         }
         internal void PutPartOnConveyor(CreatedPartUi uiSet, int srcEqpDuration, double syncInterval, Label belt)
         {
-            foreach (var (partId, part) in _createdPartList)
+            _mainForm.Invoke(() =>
             {
-
-                _mainForm.Invoke(() =>
+                foreach (var (partId, part) in _createdPartList)
                 {
+
+
                     uiSet.PartId.Text = part.GetId().ToString();
                     uiSet.CreatedTime.Text = part.GetCreatedTime().ToString();
                     uiSet.ProcessingTime.Text = part.GetProcessingTime().ToString();
@@ -107,9 +108,10 @@ namespace factory2
 
                     var MovingDto = new MovingBoxDto(part, box, (int)NodeId.SRC, (int)NodeId.EQ, belt.Left + belt.Width, (int)((belt.Width / srcEqpDuration) * syncInterval));
                     _srcEqpConveyor.Add((int)partId, MovingDto);
-                });
-                _createdPartList.Remove(partId);
-            }
+
+                    _createdPartList.Remove(partId);
+                }
+            });
         }
 
         internal void DrawingWaitingList(DataGridView waitingList)

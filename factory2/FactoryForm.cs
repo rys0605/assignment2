@@ -31,11 +31,16 @@ namespace factory2
         private readonly DrawingNode dr;
         private readonly System.Windows.Forms.Timer _timer = new();
         private double _doubleSpeed = 1;
-        private int totalSec;
+
         private int tickSec = 1000;
         private List<ProgressBar> _progressBars;
         private List<Label> _eqpLabels;
         private CreatedPartUi _createdParts;
+
+        private double totalSec = 0;
+        private double _lastMs = 0;
+        private Stopwatch _sw = new Stopwatch();
+        private double _accumulatedMs = 0;
         public FactoryForm()
         {
             InitializeComponent();
@@ -75,7 +80,7 @@ namespace factory2
             createdParts.Columns["ProcessingTime"].FillWeight = 40;
 
 
-            trackBar.Maximum = 8;
+            trackBar.Maximum = 103;
             trackBar.Minimum = 1;
             trackBar.Value = 4;
 
@@ -117,6 +122,7 @@ namespace factory2
         private async void startSim_Click(object sender, EventArgs e)
         {
             _timer.Start();
+            _sw.Start();
             startSim.Enabled = false;
 
             var engine = new SimEngine();
@@ -137,32 +143,73 @@ namespace factory2
 
         private void trackBar_Scroll(object sender, EventArgs e)
         {
-            _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
+
+            _accumulatedMs = 0;
+            _lastMs = _sw.Elapsed.TotalMilliseconds;
+
+
+            if (trackBar.Value < 5 && trackBar.Value > 0)
+            {
+                _doubleSpeed = 1 + (trackBar.Value - 4) * 0.25;
+            }
+            else if (trackBar.Value >= 5)
+            {
+                _doubleSpeed = 1 + (1 * (trackBar.Value - 4));
+                tickSec = (int)(((double)sync.GetInterval() / _doubleSpeed) * 1000);
+                _timer.Interval = tickSec;
+
+                if (trackBar.Value >= 53) { //고속모드일때 세팅
+                    tickSec = 20;
+                    _timer.Interval = 20;
+                }
+
+            }
+
             speedlbl.Text = $"Speed : {_doubleSpeed.ToString()} X";
             sync.DoubleSpeed = _doubleSpeed;
             sync.TickIntervalSec = (double)sync.GetInterval() / _doubleSpeed;
-
-            tickSec = (int)(((double)sync.GetInterval() / _doubleSpeed) * 1000);
-            Debug.WriteLine($"the vlaue of ticksec  {tickSec}");
-            _timer.Interval = tickSec;
-
         }
 
         private void Timer_Tick(object sender, EventArgs e)
         {
-            totalSec += tickSec;
-            timelbl.Text = $"{(double)(totalSec / 1000)}ms";
+            _timer.Stop();
 
-            simTimelbl.Text = $"{sync.GetCurrentTime()}";
+            try {
+                double nowMs = _sw.Elapsed.TotalMilliseconds;
+                double deltaMs = nowMs - _lastMs;
+                _lastMs = nowMs;
 
-            Simulation.Engine.Time currentSimTime = sync.GetCurrentTime();
-            dr.PutPartOnConveyor(_createdParts, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
-            dr.MovingConveyor(currentSimTime);
-            dr.DrawingWaitingList(waitingList);
-            dr.DrawingWorkingList(_progressBars, _eqpLabels, currentSimTime);
-            dr.DrawingPopWaitingList(waitingList);
-            dr.DrawingWorkingDone(_progressBars, _eqpLabels, currentSimTime, eqpConveyor.GetLength() / eqpConveyor.GetSpeed(), sync.GetInterval(), eqpConveyorBelt);
-            dr.DrawingSyncList(syncList);
+                totalSec += deltaMs;
+                int steps = (int)(_accumulatedMs / tickSec);
+                _accumulatedMs += deltaMs;
+                if (tickSec > 20) {
+                    steps = 1;
+                }
+                
+
+                if (steps > 0)
+                {
+                    _accumulatedMs -= steps * tickSec;
+                    for (int i = 0; i < steps; i++)
+                    {
+                        Simulation.Engine.Time currentSimTime = sync.GetCurrentTime();
+                        dr.PutPartOnConveyor(_createdParts, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
+                        dr.MovingConveyor(currentSimTime);
+                        dr.DrawingWaitingList(waitingList);
+                        dr.DrawingWorkingList(_progressBars, _eqpLabels, currentSimTime);
+                        dr.DrawingWorkingDone(_progressBars, _eqpLabels, currentSimTime, eqpConveyor.GetLength() / eqpConveyor.GetSpeed(), sync.GetInterval(), eqpConveyorBelt);
+                        dr.DrawingPopWaitingList(waitingList);
+                        dr.DrawingSyncList(syncList);
+                    }
+
+                }
+                timelbl.Text = $"{(totalSec / 1000.0):F2}s";
+                simTimelbl.Text = $"{sync.GetCurrentTime()}";
+
+
+            } finally {
+                _timer.Start();
+            }
         }
     }
 }
