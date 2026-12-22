@@ -31,7 +31,7 @@
             components = new System.ComponentModel.Container();
             timelbl = new Label();
             srcConveyorBelt = new Label();
-            currentTime = new Label();
+            RealTime = new Label();
             sourceProcessingTime = new Label();
             sourceCreatedTime = new Label();
             sourcePartId = new Label();
@@ -89,15 +89,15 @@
             srcConveyorBelt.Size = new Size(500, 5);
             srcConveyorBelt.TabIndex = 25;
             // 
-            // currentTime
+            // RealTime
             // 
-            currentTime.AutoSize = true;
-            currentTime.Font = new Font("Malgun Gothic", 20F, FontStyle.Bold);
-            currentTime.Location = new Point(222, 19);
-            currentTime.Name = "currentTime";
-            currentTime.Size = new Size(172, 37);
-            currentTime.TabIndex = 24;
-            currentTime.Text = "currentTime";
+            RealTime.AutoSize = true;
+            RealTime.Font = new Font("Malgun Gothic", 20F, FontStyle.Bold);
+            RealTime.Location = new Point(222, 19);
+            RealTime.Name = "RealTime";
+            RealTime.Size = new Size(135, 37);
+            RealTime.TabIndex = 24;
+            RealTime.Text = "RealTime";
             // 
             // sourceProcessingTime
             // 
@@ -428,7 +428,7 @@
             Controls.Add(trackBar);
             Controls.Add(timelbl);
             Controls.Add(srcConveyorBelt);
-            Controls.Add(currentTime);
+            Controls.Add(RealTime);
             Controls.Add(sourceProcessingTime);
             Controls.Add(sourceCreatedTime);
             Controls.Add(sourcePartId);
@@ -452,7 +452,7 @@
 
         private Label timelbl;
         private Label srcConveyorBelt;
-        private Label currentTime;
+        private Label RealTime;
         private Label sourceProcessingTime;
         private Label sourceCreatedTime;
         private Label sourcePartId;
