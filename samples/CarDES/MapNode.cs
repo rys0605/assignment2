@@ -16,24 +16,6 @@ namespace CarDES
             _railLineList = railLineList;
             _stationList = stationList;
             _zcuList = zcuList;
-
-            foreach (var point in _railPointList)
-            {
-                Console.WriteLine($"railPointList : {point.ToString()}");
-            }
-            foreach (var line in _railLineList)
-            {
-                Console.WriteLine($"railLIne : {line.ToString()}");
-            }
-
-            foreach (var point in _stationList)
-            {
-                Console.WriteLine($"stationList : {point.ToString()}");
-            }
-            foreach (var point in _zcuList)
-            {
-                Console.WriteLine($"zcuList : {point.ToString()}");
-            }
         }
 
         public override void InitializeNode(EventCalendar evtCal)

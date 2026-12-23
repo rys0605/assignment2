@@ -19,9 +19,6 @@ namespace CarDES.Models
         private readonly int _speedLimit;
         private readonly bool _isCurve;
 
-        public OhtRailLine(uint id, string name = "") : base(id, name)
-        {
-        }
         public OhtRailLine(uint id, string fullId, OhtRailPoint fromPoint, OhtRailPoint toPoint, int speedlimit, bool isCurve, string name ="") : base(id, name)
         {
             _fullId = fullId;

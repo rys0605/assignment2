@@ -1,7 +1,5 @@
 ﻿
 using CarDES;
-using CarDES.Models;
-using CarSimulation;
 using Simulation.Engine;
 
 var engine = new SimEngine();

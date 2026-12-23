@@ -10,12 +10,10 @@ namespace CarDES.Models
     internal class Zcu: SimObj
         
     {
+        //<ZCU _id="31" _name="ZCU-D31" _stopIDs="P0169" _resetIDs="P0171,P0176"/>
         private readonly OhtRailPoint[] _stopIds;
         private readonly OhtRailPoint[] _resetIds;
 
-        public Zcu(uint id, string name = "") : base(id, name)
-        {
-        }
         public Zcu(uint id, OhtRailPoint[] stopIds, OhtRailPoint[] resetIds , string name = "") : base(id, name)
         {
             _stopIds = stopIds;

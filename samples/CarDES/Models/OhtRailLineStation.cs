@@ -9,16 +9,13 @@ namespace CarDES.Models
 {
     internal class OhtRailLineStation : SimObj
     {
-
+        //<OhtRailLineStation _id="S009" _lineID="L0024" _distanceFromStart="1516" _type="0" Position="20000,33184,0"/>
         private readonly string _fullId;
         private readonly OhtRailLine _lineId;
         private readonly int _distanceFromStart;
         private readonly int _xPosition;
         private readonly int _yPosition;
 
-        public OhtRailLineStation(uint id, string name = "") : base(id, name)
-        {
-        }
         public OhtRailLineStation(uint id, string fullId, OhtRailLine lineId, int distanceFromStart, int xPosition, int yPostion, string name = "") : base(id, name)
         {
             _fullId = fullId;

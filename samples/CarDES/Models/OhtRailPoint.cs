@@ -12,9 +12,7 @@ namespace CarDES.Models
         private readonly int _xPosition;
         private readonly int _yPosition;
         private readonly string _ZcuListId;
-        public OhtRailPoint(uint id, string name = "") : base(id, name)
-        {
-        }
+
         public OhtRailPoint(uint id, string fullId, int xPosition, int yPosition, string zcuListId, string name = "") : base(id, name)
         {
             _fullId = fullId;
