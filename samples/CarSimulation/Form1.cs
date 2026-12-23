@@ -10,8 +10,6 @@ namespace CarSimulation
 
         private void parsingXml_Click(object sender, EventArgs e)
         {
-            Parser pr = new Parser();
-            pr.ParsingData();
         }
     }
 }
