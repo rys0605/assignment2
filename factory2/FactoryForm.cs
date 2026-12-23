@@ -166,11 +166,22 @@ namespace factory2
                 totalSec += deltaMs;
                 int steps = (int)(_accumulatedMs / tickSec);
                 _accumulatedMs += deltaMs;
+
+                timelbl.Text = $"{(totalSec / 1000.0):F2}s";
+                simTimelbl.Text = $"{sync.GetCurrentTime()}";
+
+                if (pause.Enabled == false)
+                {
+                    Simulation.Engine.Time currentSimTime = sync.GetCurrentTime();
+                    dr.PutPartOnConveyor(_createdParts, srcConveyor.GetLength() / srcConveyor.GetSpeed(), sync.GetInterval(), srcConveyorBelt);
+                    dr.DrawingSyncList(syncList);
+                    return;
+                }
+
                 if (tickSec > 20)
                 {
                     steps = 1;
                 }
-
 
                 if (steps > 0)
                 {
@@ -186,10 +197,8 @@ namespace factory2
                         dr.DrawingPopWaitingList(waitingList);
                         dr.DrawingSyncList(syncList);
                     }
-
                 }
-                timelbl.Text = $"{(totalSec / 1000.0):F2}s";
-                simTimelbl.Text = $"{sync.GetCurrentTime()}";
+
             }
             finally
             {
@@ -224,6 +233,17 @@ namespace factory2
             speedlbl.Text = $"Speed : {_doubleSpeed.ToString()} X";
             sync.DoubleSpeed = _doubleSpeed;
             sync.TickIntervalSec = (double)sync.GetInterval() / _doubleSpeed;
+        }
+
+        private void pause_Click(object sender, EventArgs e)
+        {
+            eq.WorkingDone -= dr.AddDoneList;
+
+            pause.Enabled = false;
+            tickSec = 20;
+            _timer.Interval = 20;
+
+            sync.SetInterval(0);
         }
     }
 }

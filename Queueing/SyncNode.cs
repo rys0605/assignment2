@@ -8,9 +8,9 @@ namespace Queueing
     {
         public List<Part> EvenDoneList;
         public event Action<List<Part>> InitializeDrawing;
-        private readonly double _interval;
+        public double _interval;
         public double DoubleSpeed;
-        //1초 기준 한 tick에 걸리는 시간  = 기준시간(1초) / 배속
+
         public double TickIntervalSec;
         public event Action<Time> Tick;
         public event Action<Part> PartArrived;
@@ -42,6 +42,10 @@ namespace Queueing
             sw = Stopwatch.StartNew();
             _currentSimTime = 0;
         }
+
+        public void SetInterval(double interval) {
+            _interval = interval;
+        }
         public Time GetCurrentTime() {
             return _currentSimTime;
         }
@@ -53,6 +57,7 @@ namespace Queueing
             switch ((PortType)port.PortType)
             {
                 case PortType.TICK:
+                    if (_interval == 0) break;
                     _currentSimTime = simTime;
                     if (sw.Elapsed.TotalSeconds > TickIntervalSec)
                     {

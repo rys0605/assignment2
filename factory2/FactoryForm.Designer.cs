@@ -66,6 +66,7 @@
             timer1 = new System.Windows.Forms.Timer(components);
             simTime = new Label();
             simTimelbl = new Label();
+            pause = new Button();
             ((System.ComponentModel.ISupportInitialize)createdParts).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar).BeginInit();
             ((System.ComponentModel.ISupportInitialize)waitingList).BeginInit();
@@ -398,11 +399,22 @@
             simTimelbl.Size = new Size(0, 37);
             simTimelbl.TabIndex = 52;
             // 
+            // pause
+            // 
+            pause.Location = new Point(1118, 12);
+            pause.Name = "pause";
+            pause.Size = new Size(99, 47);
+            pause.TabIndex = 53;
+            pause.Text = "pause";
+            pause.UseVisualStyleBackColor = true;
+            pause.Click += pause_Click;
+            // 
             // FactoryForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(2073, 933);
+            Controls.Add(pause);
             Controls.Add(simTimelbl);
             Controls.Add(simTime);
             Controls.Add(syncList);
@@ -488,5 +500,6 @@
         private System.Windows.Forms.Timer timer1;
         private Label simTime;
         private Label simTimelbl;
+        private Button pause;
     }
 }
