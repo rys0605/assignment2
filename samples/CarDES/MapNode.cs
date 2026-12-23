@@ -7,19 +7,32 @@ namespace CarDES
     {
         private Dictionary<string, OhtRailPoint> _railPointList;
         private Dictionary<string, OhtRailLine> _railLineList;
+        private Dictionary<string, OhtRailLineStation> _stationList;
+        private Dictionary<uint, Zcu> _zcuList;
 
-        public MapNode(uint id, Dictionary<string, OhtRailPoint> railPointList, Dictionary<string, OhtRailLine> railLineList,string name = "") : base(id, name)
+        public MapNode(uint id, Dictionary<string, OhtRailPoint> railPointList, Dictionary<string, OhtRailLine> railLineList,Dictionary<string, OhtRailLineStation> stationList,Dictionary<uint, Zcu> zcuList,string name = "") : base(id, name)
         {
             _railPointList = railPointList;
             _railLineList = railLineList;
-
-            foreach(var line in _railLineList) {
-                Console.WriteLine($"railLIne : {line.ToString()}");
-            }
+            _stationList = stationList;
+            _zcuList = zcuList;
 
             foreach (var point in _railPointList)
             {
                 Console.WriteLine($"railPointList : {point.ToString()}");
+            }
+            foreach (var line in _railLineList)
+            {
+                Console.WriteLine($"railLIne : {line.ToString()}");
+            }
+
+            foreach (var point in _stationList)
+            {
+                Console.WriteLine($"stationList : {point.ToString()}");
+            }
+            foreach (var point in _zcuList)
+            {
+                Console.WriteLine($"zcuList : {point.ToString()}");
             }
         }
 
