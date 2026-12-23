@@ -5,7 +5,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\src\Simulation.Engine\Simulation.Engine.csproj" />
+		<ProjectReference Include="..\..\src\Simulation.Engine\Simulation.Engine.csproj" />
 	</ItemGroup>
 
 </Project>
