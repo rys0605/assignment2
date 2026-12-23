@@ -237,6 +237,7 @@ namespace factory2
         {
             pause.Enabled = false;
             trackBar.Enabled = false;
+
             tickSec = 20;
             _timer.Interval = 20;
 
