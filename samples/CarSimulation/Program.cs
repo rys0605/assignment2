@@ -1,4 +1,4 @@
-namespace factory
+namespace CarSimulation
 {
     internal static class Program
     {

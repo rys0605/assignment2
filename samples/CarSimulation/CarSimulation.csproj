@@ -8,9 +8,4 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\src\Simulation.Engine\Simulation.Engine.csproj" />
-		<ProjectReference Include="..\Queueing\Queueing.csproj" />
-	</ItemGroup>
-
 </Project>
