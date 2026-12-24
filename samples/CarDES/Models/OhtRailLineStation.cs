@@ -13,7 +13,7 @@ namespace CarDES.Models
         private readonly string _fullId;
         private readonly OhtRailLine _lineId;
         private readonly int _distanceFromStart;
-        private readonly int _xPosition;
+        public readonly int _xPosition;
         private readonly int _yPosition;
 
         public OhtRailLineStation(uint id, string fullId, OhtRailLine lineId, int distanceFromStart, int xPosition, int yPostion, string name = "") : base(id, name)
@@ -24,6 +24,14 @@ namespace CarDES.Models
             _xPosition = xPosition;
             _yPosition = yPostion;
 
+        }
+        public int GetXPosition() {
+            return _xPosition;
+        }
+
+        public int GetYPosition()
+        {
+            return _yPosition;
         }
         public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, lineID : {_lineId.ToString()}, distanceFromStart: {_distanceFromStart},Pos: ({_xPosition}, {_yPosition})";
     }

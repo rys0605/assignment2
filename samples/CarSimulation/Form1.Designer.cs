@@ -47,7 +47,7 @@
             // 
             pictureBox1.Location = new Point(29, 71);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(2004, 783);
+            pictureBox1.Size = new Size(2004, 1087);
             pictureBox1.TabIndex = 1;
             pictureBox1.TabStop = false;
             pictureBox1.Paint += pictureBox1_Paint;
@@ -56,7 +56,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(2045, 866);
+            ClientSize = new Size(2045, 1178);
             Controls.Add(pictureBox1);
             Controls.Add(parsingXml);
             Name = "Form1";

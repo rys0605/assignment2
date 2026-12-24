@@ -12,7 +12,7 @@ namespace CarSimulation
         private readonly Dictionary<uint, Zcu> _zcuList;
 
 
-        private float WorkspaceSizeMm = 40000f;  // 100 meters
+        private float WorkspaceSizeMm = 43000f;  // 100 meters
         public Form1()
         {
             InitializeComponent();
@@ -60,7 +60,7 @@ namespace CarSimulation
 
             if (_railLineList != null)
             {
-                using (Pen linePen = new Pen(Color.DimGray, 2.5f / scale))
+                using (Pen linePen = new Pen(Color.Black, 3f / scale))
                 {
                     foreach (var line in _railLineList)
                     {
@@ -69,7 +69,7 @@ namespace CarSimulation
                             _railPointList.TryGetValue(line.Value.GetToPoint().GetFullId(), out var toPt))
                         {
 
-                            g.DrawLine(linePen, fromPt.XPosition, fromPt.YPosition, toPt.XPosition, toPt.YPosition);
+                            g.DrawLine(linePen, fromPt.GetXPosition(), fromPt.GetYPosition(), toPt.GetXPosition(), toPt.GetYPosition());
                         }
                     }
                 }
@@ -77,11 +77,11 @@ namespace CarSimulation
 
             foreach (var point in _railPointList)
             {
-                pointsMm.Add(new PointF(point.Value.XPosition, point.Value.YPosition));
+                pointsMm.Add(new PointF(point.Value.GetXPosition(), point.Value.GetYPosition()));
             }
 
-            float dotDiameterMm = 2f / scale;
-            float radiusMm = dotDiameterMm / 2f;
+            float dotDiameterMm = 5f / scale;
+            float radiusMm = dotDiameterMm / 5f;
 
             foreach (var pt in pointsMm)
             {
@@ -91,7 +91,54 @@ namespace CarSimulation
                     dotDiameterMm,
                     dotDiameterMm);
             }
+            pointsMm.Clear();
 
+            foreach (var station in _railLineStationList) {
+
+                pointsMm.Add(new PointF(station.Value.GetXPosition(), station.Value.GetYPosition()));
+            }
+
+            dotDiameterMm = 5.5f / scale;
+            radiusMm = dotDiameterMm / 5.5f;
+            foreach (var pt in pointsMm)
+            {
+                g.FillEllipse(Brushes.Blue,
+                    pt.X - radiusMm,
+                    pt.Y - radiusMm,
+                    dotDiameterMm,
+                    dotDiameterMm);
+            }
+
+            List<PointF> resetMm = new List<PointF>();
+            List<PointF> stopMm = new List<PointF>();
+
+            foreach (var zcu in _zcuList)
+            {
+                foreach(var stopPoint in zcu.Value.GetStopIds()) {
+                    stopMm.Add(new PointF(stopPoint.GetXPosition(), stopPoint.GetYPosition()));
+                }
+                foreach (var resetPoint in zcu.Value.GetResetIds()) {
+                    resetMm.Add(new PointF(resetPoint.GetXPosition(), resetPoint.GetYPosition()));
+                }
+            }
+
+            foreach (var pt in stopMm)
+            {
+                g.FillEllipse(Brushes.Red,
+                    pt.X - radiusMm,
+                    pt.Y - radiusMm,
+                    dotDiameterMm,
+                    dotDiameterMm);
+            }
+
+            foreach (var pt in resetMm)
+            {
+                g.FillEllipse(Brushes.Green,
+                    pt.X - radiusMm,
+                    pt.Y - radiusMm,
+                    dotDiameterMm,
+                    dotDiameterMm);
+            }
         }
     }
 }
