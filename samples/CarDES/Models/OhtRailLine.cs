@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace CarDES.Models
 {
-    internal class OhtRailLine : SimObj
+    public class OhtRailLine : SimObj
     {
         //<OhtRailLine _id = "L0001" _fromPoint_ID="P0001" _toPoint_ID="P0005" _speedLimit="1500" _isTwoWay="false" _isCurve="true" _disable="false"/>
         /*

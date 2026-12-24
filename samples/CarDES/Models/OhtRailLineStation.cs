@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace CarDES.Models
 {
-    internal class OhtRailLineStation : SimObj
+    public class OhtRailLineStation : SimObj
     {
         //<OhtRailLineStation _id="S009" _lineID="L0024" _distanceFromStart="1516" _type="0" Position="20000,33184,0"/>
         private readonly string _fullId;

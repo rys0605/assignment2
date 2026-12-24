@@ -4,7 +4,7 @@ using System.Xml.Linq;
 
 namespace CarDES.Models
 {
-    internal class OhtRailPoint : SimObj
+    public class OhtRailPoint : SimObj
     {
         //<OhtRailPoint _id="P0001" Position="5700,20000,0" _type="0" _ZcuList_ID="ZCU-D01"/>
 

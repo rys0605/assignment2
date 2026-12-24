@@ -2,7 +2,7 @@
 using Simulation.Engine;
 namespace CarDES
 {
-    internal class MapNode : SimNode
+    public class MapNode : SimNode
 
     {
         private Dictionary<string, OhtRailPoint> _railPointList;

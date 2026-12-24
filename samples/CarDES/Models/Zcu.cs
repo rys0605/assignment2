@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace CarDES.Models
 {
-    internal class Zcu: SimObj
+    public class Zcu: SimObj
         
     {
         //<ZCU _id="31" _name="ZCU-D31" _stopIDs="P0169" _resetIDs="P0171,P0176"/>

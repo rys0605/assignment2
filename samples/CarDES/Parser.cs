@@ -4,13 +4,13 @@ using System.Xml.Linq;
 
 namespace CarDES
 {
-    internal static class Parser
+    public static class Parser
     {
         private static readonly Dictionary<string, OhtRailPoint> _railPointList = new();
         private static readonly Dictionary<string, OhtRailLine> _railLineList = new();
         private static readonly Dictionary<string, OhtRailLineStation> _railLineStationList = new();
         private static readonly Dictionary<uint, Zcu> _zcuList = new();
-        internal static void ParsingData()
+        public static void ParsingData()
         {
             Debug.WriteLine($"Parsing Starts");
             XDocument doc = XDocument.Load("../../../src/oneway-rail-v4.xml");
@@ -98,19 +98,19 @@ namespace CarDES
             }
         }
 
-        internal static Dictionary<string, OhtRailPoint> GetRailPointList()
+        public static Dictionary<string, OhtRailPoint> GetRailPointList()
         {
             return _railPointList;
         }
-        internal static Dictionary<string, OhtRailLine> GetRailLineList()
+        public static Dictionary<string, OhtRailLine> GetRailLineList()
         {
             return _railLineList;
         }
-        internal static Dictionary<string, OhtRailLineStation> GetStationList()
+        public static Dictionary<string, OhtRailLineStation> GetStationList()
         {
             return _railLineStationList;
         }
-        internal static Dictionary<uint, Zcu> GetZcuList()
+        public static Dictionary<uint, Zcu> GetZcuList()
         {
             return _zcuList;
         }
