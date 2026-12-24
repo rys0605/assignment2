@@ -20,8 +20,9 @@ namespace CarDES.Models
             YPosition = yPosition;
             _ZcuListId = zcuListId;
         }
-        public uint GetId() {
-            return base.ID;
+
+        public string GetFullId() {
+            return _fullId;
         }
         public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, Pos: ({XPosition}, {YPosition},  zcuList : {_ZcuListId})";
     }

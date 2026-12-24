@@ -27,11 +27,14 @@ namespace CarDES.Models
             _speedLimit = speedlimit;
             _isCurve = isCurve;
         }
-        public uint GetId()
-        {
-            return base.ID;
-        }
 
+        public OhtRailPoint GetFromPoint() {
+            return _fromPoint;
+        }
+        public OhtRailPoint GetToPoint()
+        {
+            return _toPoint;
+        }
         public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from to: (from : {_fromPoint}, to : {_toPoint},  speedLimit : {_speedLimit}, isCurve : {_isCurve})";
     }
 }
