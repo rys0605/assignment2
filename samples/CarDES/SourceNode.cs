@@ -22,6 +22,7 @@ namespace CarDES
         private int _currentItemCount;
         private readonly List<OhtRailLineStation> _startNodes = new();
         private readonly List<OhtRailLineStation> _allNodes = new();
+        
         public SourceNode(uint id, Dictionary<string, OhtRailLineStation> stations, string name = "") : base(id, name)
         {
             foreach (var station in stations) {
@@ -47,6 +48,7 @@ namespace CarDES
                     if (_currentItemCount == _itemCount) break;
 
                     int lastIndex = _startNodes.Count - 1;
+                    if (lastIndex < 0) throw new ArgumentException("Station의 갯수가 0보다 작을 수는 없습니다");
                     OhtRailLineStation startNode = _startNodes[lastIndex];
                     _startNodes.RemoveAt(lastIndex);
 
@@ -59,9 +61,12 @@ namespace CarDES
                     while (EqualityComparer<OhtRailLineStation>.Default.Equals(startNode, endNode));
 
                     var pickedItems = _startNodes.Take(1);
-                    var car = CreateCar(_currentItemCount + 1, startNode, endNode);
 
-                    Debug.WriteLine($"[{simTime,8}] {Name}: CREATE Car  #{car.ToString()}");
+                    var car = CreateCar(_currentItemCount + 1, startNode, endNode);
+                    CarHistory history = new(simTime, new[] { startNode.GetLine() }, startNode.GetXPosition(), startNode.GetYPosition());
+                    car.Addhistory(history);
+
+                    car.ViewHistory();
 
                     _currentItemCount++;
                     ScheduleAfter(0, (int)PortType.CREATE);
