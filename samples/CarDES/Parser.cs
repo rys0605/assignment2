@@ -8,7 +8,6 @@ namespace CarDES
 
     public static class Parser
     {
-
         private static XDocument? doc;
 
         public static OhtLineInfo ParsingData()
