@@ -4,17 +4,23 @@ using System.Xml.Linq;
 
 namespace CarDES
 {
+    public record OhtLineInfo(Dictionary<string, OhtRailPoint> RailPointList, Dictionary<string, OhtRailLine> RailLineList, Dictionary<string, OhtRailLineStation> RailStationList, Dictionary<uint, Zcu> ZcuList);
+
     public static class Parser
     {
-        private static readonly Dictionary<string, OhtRailPoint> _railPointList = new();
-        private static readonly Dictionary<string, OhtRailLine> _railLineList = new();
-        private static readonly Dictionary<string, OhtRailLineStation> _railLineStationList = new();
-        private static readonly Dictionary<uint, Zcu> _zcuList = new();
-        public static void ParsingData()
-        {
-            Debug.WriteLine($"Parsing Starts");
-            XDocument doc = XDocument.Load("../../../src/oneway-rail-v4.xml");
 
+        private static XDocument? doc;
+
+        public static OhtLineInfo ParsingData()
+        {
+            Dictionary<string, OhtRailPoint> RailPointList = new();
+            Dictionary<string, OhtRailLine> RailLineList = new();
+            Dictionary<string, OhtRailLineStation> RailLineStationList = new();
+            Dictionary<uint, Zcu> ZcuList = new();
+
+            Debug.WriteLine($"Parsing Starts");
+
+            doc = XDocument.Load("C:/projects/assignment2/samples/xmlSource/oneway-rail-v4.xml");
 
             var ohtRailPoints = doc.Element("Layout")?
                    .Element("Editor")?
@@ -30,7 +36,7 @@ namespace CarDES
 
                     var tempid = uint.Parse(railPoint.Attribute("_id")!.Value.AsSpan(1));
                     OhtRailPoint point = new(tempid, railPoint.Attribute("_id")!.Value, tempPositionArr[0], tempPositionArr[1], railPoint.Attribute("_ZcuList_ID")!.Value);
-                    _railPointList.Add(railPoint.Attribute("_id")!.Value, point);
+                    RailPointList.Add(railPoint.Attribute("_id")!.Value, point);
                 }
             }
 
@@ -42,8 +48,8 @@ namespace CarDES
                 var tempid = uint.Parse(railLine.Attribute("_id")!.Value.AsSpan(1));
                 var fromPoint = railLine.Attribute("_fromPoint_ID")!.Value;
                 var toPoint = railLine.Attribute("_toPoint_ID")!.Value;
-                OhtRailLine tempLine = new(tempid, railLine.Attribute("_id")!.Value, _railPointList[fromPoint], _railPointList[toPoint], (int)railLine.Attribute("_speedLimit")!, (bool)railLine.Attribute("_isCurve")!);
-                _railLineList.Add(railLine.Attribute("_id")!.Value, tempLine);
+                OhtRailLine tempLine = new(tempid, railLine.Attribute("_id")!.Value, RailPointList[fromPoint], RailPointList[toPoint], (int)railLine.Attribute("_speedLimit")!, (bool)railLine.Attribute("_isCurve")!);
+                RailLineList.Add(railLine.Attribute("_id")!.Value, tempLine);
             }
 
 
@@ -61,8 +67,8 @@ namespace CarDES
 
                     var tempid = uint.Parse(railLinstStationPoint.Attribute("_id")!.Value.AsSpan(1));
                     var lineId = railLinstStationPoint.Attribute("_lineID")!.Value;
-                    OhtRailLineStation tempStation = new(tempid, railLinstStationPoint.Attribute("_id")!.Value, _railLineList[lineId], (int)railLinstStationPoint.Attribute("_distanceFromStart")!, tempPositionArr[0], tempPositionArr[1]);
-                    _railLineStationList.Add(railLinstStationPoint.Attribute("_id")!.Value, tempStation);
+                    OhtRailLineStation tempStation = new(tempid, railLinstStationPoint.Attribute("_id")!.Value, RailLineList[lineId], (int)railLinstStationPoint.Attribute("_distanceFromStart")!, tempPositionArr[0], tempPositionArr[1]);
+                    RailLineStationList.Add(railLinstStationPoint.Attribute("_id")!.Value, tempStation);
                 }
             }
 
@@ -81,38 +87,23 @@ namespace CarDES
                     var tempStopTarget = stop.Split(',').ToArray();
                     var tempResetTarget = stop.Split(',').ToArray();
 
-                    Console.WriteLine($"{tempStopTarget[0]} ||| {tempResetTarget.ToString()}");
-
                     OhtRailPoint[] tempStopArr = tempStopTarget
-                                                .Where(key => _railPointList.ContainsKey(key))
-                                                .Select(key => _railPointList[key])
+                                                .Where(key => RailPointList.ContainsKey(key))
+                                                .Select(key => RailPointList[key])
                                                 .ToArray();
 
                     OhtRailPoint[] tempResetArr = tempResetTarget
-                                            .Where(key => _railPointList.ContainsKey(key))
-                                            .Select(key => _railPointList[key])
+                                            .Where(key => RailPointList.ContainsKey(key))
+                                            .Select(key => RailPointList[key])
                                             .ToArray();
-                    Zcu point = new((uint)int.Parse(zcu.Attribute("_id")!.Value), tempStopArr, tempResetArr,  zcu.Attribute("_name")!.Value);
-                    _zcuList.Add(point.ID, point);
+                    Zcu point = new((uint)int.Parse(zcu.Attribute("_id")!.Value), tempStopArr, tempResetArr, zcu.Attribute("_name")!.Value);
+                    ZcuList.Add(point.ID, point);
                 }
             }
+
+            OhtLineInfo lineInfo = new(RailPointList, RailLineList, RailLineStationList, ZcuList);
+            return lineInfo;
         }
 
-        public static Dictionary<string, OhtRailPoint> GetRailPointList()
-        {
-            return _railPointList;
-        }
-        public static Dictionary<string, OhtRailLine> GetRailLineList()
-        {
-            return _railLineList;
-        }
-        public static Dictionary<string, OhtRailLineStation> GetStationList()
-        {
-            return _railLineStationList;
-        }
-        public static Dictionary<uint, Zcu> GetZcuList()
-        {
-            return _zcuList;
-        }
     }
 }
