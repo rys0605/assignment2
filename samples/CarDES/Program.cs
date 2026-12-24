@@ -4,8 +4,9 @@ using Simulation.Engine;
 
 var engine = new SimEngine();
 
-Parser.ParsingData();
-var map = new MapNode(id: 1, railPointList: Parser.GetRailPointList(), railLineList: Parser.GetRailLineList(), stationList: Parser.GetStationList(), zcuList: Parser.GetZcuList(), name: "Map");
+var lineInfo = Parser.ParsingData();
+
+var map = new MapNode(id: 1, railPointList: lineInfo.RailPointList, railLineList: lineInfo.RailLineList, stationList: lineInfo.RailStationList, zcuList: lineInfo.ZcuList, name: "Map");
 
 engine.ReadyEngine(new SimNode[] { map }, simEndTime: 30.0);
 engine.Run();

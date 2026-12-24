@@ -9,20 +9,20 @@ namespace CarDES.Models
         //<OhtRailPoint _id="P0001" Position="5700,20000,0" _type="0" _ZcuList_ID="ZCU-D01"/>
 
         private readonly string _fullId;
-        private readonly int _xPosition;
-        private readonly int _yPosition;
+        public int XPosition { get; }
+        public int YPosition{ get; }
         private readonly string _ZcuListId;
 
         public OhtRailPoint(uint id, string fullId, int xPosition, int yPosition, string zcuListId, string name = "") : base(id, name)
         {
             _fullId = fullId;
-            _xPosition = xPosition;
-            _yPosition = yPosition;
+            XPosition = xPosition;
+            YPosition = yPosition;
             _ZcuListId = zcuListId;
         }
         public uint GetId() {
             return base.ID;
         }
-        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, Pos: ({_xPosition}, {_yPosition},  zcuList : {_ZcuListId})";
+        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, Pos: ({XPosition}, {YPosition},  zcuList : {_ZcuListId})";
     }
 }
