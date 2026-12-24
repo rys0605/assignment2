@@ -11,9 +11,14 @@ namespace CarDES.Models
     {
         private readonly int _length = 800;
         private readonly int _speed = 1500;
-        public Car(uint id, string name = "") : base(id, name)
+        private readonly OhtRailLineStation _startPoint;
+        private readonly OhtRailLineStation _endPoint;
+        public Car(uint id, OhtRailLineStation startPoint, OhtRailLineStation endPoint, string name = "") : base(id, name)
         {
+            _startPoint = startPoint;
+            _endPoint = endPoint;
         }
 
+        public override string ToString() => $"ID : {base.ID},  startPoint: {_startPoint.GetFullId()}, endPoint: ({_endPoint.GetFullId()})";
     }
 }

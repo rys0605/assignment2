@@ -25,6 +25,9 @@ namespace CarDES.Models
             _yPosition = yPostion;
 
         }
+        public string GetFullId() {
+            return _fullId;
+        }
         public int GetXPosition() {
             return _xPosition;
         }

@@ -35,6 +35,6 @@ namespace CarDES.Models
         {
             return _toPoint;
         }
-        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from to: (from : {_fromPoint}, to : {_toPoint},  speedLimit : {_speedLimit}, isCurve : {_isCurve})";
+        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint}, to : {_toPoint},  speedLimit : {_speedLimit}, isCurve : {_isCurve})";
     }
 }
