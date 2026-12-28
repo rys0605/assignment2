@@ -9,8 +9,15 @@ using System.Threading.Tasks;
 
 namespace CarDES.Models
 {
-    //History의 Xposition과 Yposition은 차량의 "앞머리"를 의미한다.
-    public record CarHistory(Time CurrentSimTime, OhtRailLine[] CurrentLine, int XPosition, int YPosition);
+    
+    public record CarHistory(Time CurrentSimTime, OhtRailLine CarHeadLine, OhtRailLine CarTailLine, CarEventType Type);
+    public enum CarEventType
+    {
+        Create,
+        EnterLine,
+        LeaveLine
+    }
+
     internal class Car : SimObj
     {
         private readonly int _length = 800;
@@ -39,5 +46,6 @@ namespace CarDES.Models
             }
         }
         public override string ToString() => $"ID : {base.ID},  startPoint: {_startPoint.GetFullId()}, endPoint: ({_endPoint.GetFullId()})";
+       
     }
 }
