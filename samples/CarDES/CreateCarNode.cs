@@ -63,44 +63,51 @@ namespace CarDES
                     var car = new Car(id: (uint)_currentItemCount + 1, startPoint: startStation, endPoint: endStation);
                     CheckStartStation(car, startStation, _startStations);
 
-                    Console.WriteLine($"[{simTime,8}] {Name}: CarID : {car.ID}");
+                    Console.WriteLine($"[{simTime,8}] {Name}: CarID : {car.ID} CarHEAD : {car.HeadLine.GetFullId()} CarTail : {car.TailLine.GetFullId()} ");
                     _currentItemCount++;
                     ScheduleAfter(0, (int)PortType.CREATE);
                     break;
             }
         }
 
+        /// <summary>
+        /// 랜덤으로 뽑은 Station에 차량을 두고 해당 Station과 인접한 station에 차량을 둘 수 있는 지 확인하고, 차량의 머리와 꼬리가 위치한 line을 설정
+        /// </summary>
         private void CheckStartStation(Car car, OhtRailLineStation startStation, List<OhtRailLineStation> startStations)
         {
 
             int remain = car.GetLength() + car.GetSafetyGap();
-
-            OhtRailLine line = _railLineList[startStation.GetLine().GetFullId()];
+            OhtRailLine HeadLine = _railLineList[startStation.GetLine().GetFullId()];
+            OhtRailLine TailLine = _railLineList[startStation.GetLine().GetFullId()];
             int endPos = startStation.GetDistanceFromStart();
 
-            while (remain > 0 && line != null)
+            while (TailLine != null)
             {
                 int startPos = Math.Max(0, endPos - remain);
 
                 int removedCount = startStations.RemoveAll(st =>
-                                               st.GetLine().ID == line.ID &&
+                                               st.GetLine().ID == TailLine.ID &&
                                                st.GetDistanceFromStart() >= startPos &&
                                                st.GetDistanceFromStart() <= endPos);
 
                 if (removedCount > 0)
                 {
-                    Console.WriteLine($"[Line {line.ID}] 구간({startPos}~{endPos})에서 {removedCount}개 스테이션 삭제됨");
+                    Console.WriteLine($"[Line {TailLine.ID}] 구간({startPos}~{endPos})에서 {removedCount}개 스테이션 삭제됨");
                 }
 
                 remain -= (endPos - startPos);
 
-                line = line.GetPreviousLine() ?? throw new ArgumentNullException(nameof(line), "연결된 뒷 라인이 없습니다!!");
+                if (remain <= 0) break;
 
-                if (line != null)
+                TailLine = TailLine.GetPreviousLine() ?? throw new ArgumentNullException(nameof(TailLine), "연결된 뒷 라인이 없습니다!!");
+
+                if (TailLine != null)
                 {
-                    endPos = line.GetLineLength();
+                    endPos = TailLine.GetLineLength();
                 }
             }
+            car.HeadLine = HeadLine;
+            car.TailLine = TailLine!;
 
         }
     }

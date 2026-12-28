@@ -1,15 +1,8 @@
 ﻿using Simulation.Engine;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Runtime.ConstrainedExecution;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CarDES.Models
 {
-    
+
     public record CarHistory(Time CurrentSimTime, OhtRailLine CarHeadLine, OhtRailLine CarTailLine, CarEventType Type);
     public enum CarEventType
     {
@@ -25,27 +18,34 @@ namespace CarDES.Models
         private readonly int _safetyGap = 20;
         private readonly OhtRailLineStation _startPoint;
         private readonly OhtRailLineStation _endPoint;
+        public OhtRailLine HeadLine { get; set; }
+        public OhtRailLine TailLine { get; set; }
         private List<CarHistory> _history = new();
         public Car(uint id, OhtRailLineStation startPoint, OhtRailLineStation endPoint, string name = "") : base(id, name)
         {
             _startPoint = startPoint;
             _endPoint = endPoint;
         }
-        public int GetLength() {
+        public int GetLength()
+        {
             return _length;
         }
-        public int GetSafetyGap() {
+        public int GetSafetyGap()
+        {
             return _safetyGap;
         }
-        public void Addhistory(CarHistory history) {
+        public void Addhistory(CarHistory history)
+        {
             _history.Add(history);
         }
-        public void ViewHistory() {
-            foreach (var history in _history) {
+        public void ViewHistory()
+        {
+            foreach (var history in _history)
+            {
                 Console.WriteLine($"[{history.CurrentSimTime,8}] {Name}: CREATE Car  #{history.ToString()}");
             }
         }
         public override string ToString() => $"ID : {base.ID},  startPoint: {_startPoint.GetFullId()}, endPoint: ({_endPoint.GetFullId()})";
-       
+
     }
 }
