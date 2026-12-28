@@ -46,9 +46,14 @@ namespace CarDES
             foreach (var railLine in OhtRailLines!)
             {
                 var tempid = uint.Parse(railLine.Attribute("_id")!.Value.AsSpan(1));
-                var fromPoint = railLine.Attribute("_fromPoint_ID")!.Value;
-                var toPoint = railLine.Attribute("_toPoint_ID")!.Value;
-                OhtRailLine tempLine = new(tempid, railLine.Attribute("_id")!.Value, RailPointList[fromPoint], RailPointList[toPoint], (int)railLine.Attribute("_speedLimit")!, (bool)railLine.Attribute("_isCurve")!);
+                var fromPoint = RailPointList[railLine.Attribute("_fromPoint_ID")!.Value];
+                var toPoint = RailPointList[railLine.Attribute("_toPoint_ID")!.Value];
+
+                double dx = toPoint.GetXPosition() - fromPoint.GetXPosition();
+                double dy = toPoint.GetYPosition() - fromPoint.GetYPosition();
+                int length = (int)Math.Sqrt(dx * dx + dy * dy);
+
+                OhtRailLine tempLine = new(tempid, railLine.Attribute("_id")!.Value, fromPoint, toPoint, length, (int)railLine.Attribute("_speedLimit")!, (bool)railLine.Attribute("_isCurve")!);
                 RailLineList.Add(railLine.Attribute("_id")!.Value, tempLine);
             }
 
@@ -114,7 +119,7 @@ namespace CarDES
                 OhtRailLine previousLine = railLineList.Values
                                                     .FirstOrDefault(line => line.GetToPoint() == currentLine.GetFromPoint())!;
 
-                
+
 
                 OhtRailLine nextLine = railLineList.Values
                                                 .FirstOrDefault(line => line.GetFromPoint() == currentLine.GetToPoint())!;
