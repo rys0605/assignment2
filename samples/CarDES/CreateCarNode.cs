@@ -1,15 +1,6 @@
 ﻿using CarDES.Models;
 using Simulation.Engine;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Net;
 using System.Runtime.InteropServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CarDES
 {
@@ -71,7 +62,6 @@ namespace CarDES
 
                     var car = new Car(id: (uint)_currentItemCount + 1, startPoint: startStation, endPoint: endStation);
                     CheckStartStation(car, startStation, _startStations);
-                    //해당 위치에 넣고 또 못놓는 경우 제거하기
 
                     Console.WriteLine($"[{simTime,8}] {Name}: CarID : {car.ID}");
                     _currentItemCount++;
