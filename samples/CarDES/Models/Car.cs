@@ -15,6 +15,7 @@ namespace CarDES.Models
     {
         private readonly int _length = 800;
         private readonly int _speed = 1500;
+        private readonly int _safetyGap = 20;
         private readonly OhtRailLineStation _startPoint;
         private readonly OhtRailLineStation _endPoint;
         private List<CarHistory> _history = new();
@@ -23,7 +24,12 @@ namespace CarDES.Models
             _startPoint = startPoint;
             _endPoint = endPoint;
         }
-
+        public int GetLength() {
+            return _length;
+        }
+        public int GetSafetyGap() {
+            return _safetyGap;
+        }
         public void Addhistory(CarHistory history) {
             _history.Add(history);
         }
@@ -31,7 +37,6 @@ namespace CarDES.Models
             foreach (var history in _history) {
                 Console.WriteLine($"[{history.CurrentSimTime,8}] {Name}: CREATE Car  #{history.ToString()}");
             }
-            
         }
         public override string ToString() => $"ID : {base.ID},  startPoint: {_startPoint.GetFullId()}, endPoint: ({_endPoint.GetFullId()})";
     }

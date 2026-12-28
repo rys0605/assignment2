@@ -1,6 +1,7 @@
 ﻿using Simulation.Engine;
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,16 +19,28 @@ namespace CarDES.Models
         private readonly OhtRailPoint _toPoint;
         private readonly int _speedLimit;
         private readonly bool _isCurve;
+        private OhtRailLine? _nextLine;
+        private OhtRailLine? _previousLine;
+        private readonly int _lineLength;
+        
 
-        public OhtRailLine(uint id, string fullId, OhtRailPoint fromPoint, OhtRailPoint toPoint, int speedlimit, bool isCurve, string name ="") : base(id, name)
+        public OhtRailLine(uint id, string fullId, OhtRailPoint fromPoint, OhtRailPoint toPoint, int lineLength,int speedlimit, bool isCurve, string name ="") : base(id, name)
         {
             _fullId = fullId;
             _fromPoint = fromPoint;
             _toPoint = toPoint;
+            _lineLength = lineLength;
             _speedLimit = speedlimit;
             _isCurve = isCurve;
-        }
 
+
+        }
+        public int GetLineLength() {
+            return _lineLength;
+        }
+        public string GetFullId() {
+            return _fullId;
+        }
         public OhtRailPoint GetFromPoint() {
             return _fromPoint;
         }
@@ -35,6 +48,22 @@ namespace CarDES.Models
         {
             return _toPoint;
         }
-        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint}, to : {_toPoint},  speedLimit : {_speedLimit}, isCurve : {_isCurve})";
+        public void SetPreviousLine(OhtRailLine previousLine)
+        {
+            _previousLine = previousLine;
+        }
+        public OhtRailLine? GetPreviousLine() {
+            return _previousLine;
+        }
+
+        public void SetNextLine(OhtRailLine nextLine)
+        {
+            _nextLine = nextLine;
+        }
+        public OhtRailLine? GetNextLine()
+        {
+            return _nextLine;
+        }
+        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint.GetFullId()}, to : {_toPoint.GetFullId()}, LineLength : {_lineLength}, speedLimit : {_speedLimit}, isCurve : {_isCurve} PreviousLine : {_previousLine?.GetFullId()}   NextLine: {_nextLine?.GetFullId()})";
     }
 }
