@@ -35,6 +35,9 @@ namespace CarDES.Models
 
 
         }
+        public int GetLineLength() {
+            return _lineLength;
+        }
         public string GetFullId() {
             return _fullId;
         }
@@ -49,10 +52,17 @@ namespace CarDES.Models
         {
             _previousLine = previousLine;
         }
+        public OhtRailLine? GetPreviousLine() {
+            return _previousLine;
+        }
 
         public void SetNextLine(OhtRailLine nextLine)
         {
             _nextLine = nextLine;
+        }
+        public OhtRailLine? GetNextLine()
+        {
+            return _nextLine;
         }
         public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint.GetFullId()}, to : {_toPoint.GetFullId()}, LineLength : {_lineLength}, speedLimit : {_speedLimit}, isCurve : {_isCurve} PreviousLine : {_previousLine?.GetFullId()}   NextLine: {_nextLine?.GetFullId()})";
     }
