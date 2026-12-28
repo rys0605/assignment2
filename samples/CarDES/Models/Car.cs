@@ -6,9 +6,9 @@ namespace CarDES.Models
     public record CarHistory(Time CurrentSimTime, OhtRailLine CarHeadLine, OhtRailLine CarTailLine, CarEventType Type);
     public enum CarEventType
     {
-        Create,
-        EnterLine,
-        LeaveLine
+        CREATE,
+        ENTERLINE,
+        LEAVELINE
     }
 
     internal class Car : SimObj
@@ -47,5 +47,10 @@ namespace CarDES.Models
         }
         public override string ToString() => $"ID : {base.ID},  startPoint: {_startPoint.GetFullId()}, endPoint: ({_endPoint.GetFullId()})";
 
+        internal void CreateHistory(Time simTime)
+        {
+            var history = new CarHistory(simTime, HeadLine, TailLine, CarEventType.CREATE);
+            _history.Add(history);
+        }
     }
 }

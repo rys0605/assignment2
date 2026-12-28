@@ -26,7 +26,6 @@ namespace CarDES
                 _allStations.Add(station.Value);
             }
             Random.Shared.Shuffle(CollectionsMarshal.AsSpan(_startStations));
-            Random.Shared.Shuffle(CollectionsMarshal.AsSpan(_allStations));
             _itemCount = stations.Count;
             _railLineList = RailLineList;
         }
@@ -64,6 +63,7 @@ namespace CarDES
                     CheckStartStation(car, startStation, _startStations);
 
                     Console.WriteLine($"[{simTime,8}] {Name}: CarID : {car.ID} CarHEAD : {car.HeadLine.GetFullId()} CarTail : {car.TailLine.GetFullId()} ");
+                    car.CreateHistory(simTime);
                     _currentItemCount++;
                     ScheduleAfter(0, (int)PortType.CREATE);
                     break;
