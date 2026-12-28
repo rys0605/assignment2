@@ -1,5 +1,6 @@
 ﻿using CarDES.Models;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
 namespace CarDES
@@ -100,9 +101,27 @@ namespace CarDES
                 }
             }
 
+            ConnectLineNode(RailLineList);
+
             OhtLineInfo lineInfo = new(RailPointList, RailLineList, RailLineStationList, ZcuList);
             return lineInfo;
         }
 
+        private static void ConnectLineNode(Dictionary<string, OhtRailLine> railLineList)
+        {
+            foreach (var (fullId, currentLine) in railLineList)
+            {
+                OhtRailLine previousLine = railLineList.Values
+                                                    .FirstOrDefault(line => line.GetToPoint() == currentLine.GetFromPoint())!;
+
+                
+
+                OhtRailLine nextLine = railLineList.Values
+                                                .FirstOrDefault(line => line.GetFromPoint() == currentLine.GetToPoint())!;
+
+                currentLine.SetPreviousLine(previousLine);
+                currentLine.SetNextLine(nextLine);
+            }
+        }
     }
 }

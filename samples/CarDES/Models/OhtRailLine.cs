@@ -1,6 +1,7 @@
 ﻿using Simulation.Engine;
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,6 +19,9 @@ namespace CarDES.Models
         private readonly OhtRailPoint _toPoint;
         private readonly int _speedLimit;
         private readonly bool _isCurve;
+        private OhtRailLine? _nextLine;
+        private OhtRailLine? _previousLine;
+        
 
         public OhtRailLine(uint id, string fullId, OhtRailPoint fromPoint, OhtRailPoint toPoint, int speedlimit, bool isCurve, string name ="") : base(id, name)
         {
@@ -27,7 +31,9 @@ namespace CarDES.Models
             _speedLimit = speedlimit;
             _isCurve = isCurve;
         }
-
+        public string GetFullId() {
+            return _fullId;
+        }
         public OhtRailPoint GetFromPoint() {
             return _fromPoint;
         }
@@ -35,6 +41,15 @@ namespace CarDES.Models
         {
             return _toPoint;
         }
-        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint}, to : {_toPoint},  speedLimit : {_speedLimit}, isCurve : {_isCurve})";
+        public void SetPreviousLine(OhtRailLine previousLine)
+        {
+            _previousLine = previousLine;
+        }
+
+        public void SetNextLine(OhtRailLine nextLine)
+        {
+            _nextLine = nextLine;
+        }
+        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint}, to : {_toPoint},  speedLimit : {_speedLimit}, isCurve : {_isCurve} PreviousLine : {_previousLine?.GetFullId()}   NextLine: {_nextLine?.GetFullId()})";
     }
 }
