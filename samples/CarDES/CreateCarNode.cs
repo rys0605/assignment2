@@ -126,10 +126,8 @@ namespace CarDES
             }
 
             finalPath.Reverse();
-            Console.WriteLine($"startNode : {startLine}  endLineStation : {endStation.GetLine().GetFullId()}");
-            foreach (var line in finalPath) {
-                Console.WriteLine($"Route : {line.GetFullId()}");
-            }
+
+            car.Route = finalPath; 
         }
 
         /// <summary>
@@ -181,11 +179,9 @@ namespace CarDES
                 var prevLines = currentLine.GetPreviousLines();
                 if (prevLines == null || prevLines.Count == 0) break;
 
-
                 foreach (var prev in prevLines)
                 {
                     queue.Enqueue((prev, prev.GetLineLength(), nextRemain));
-
                 }
             }
 
