@@ -3,7 +3,7 @@
 namespace CarDES.Models
 {
 
-    public record CarHistory(Time CurrentSimTime, OhtRailLine CarHeadLine, OhtRailLine CarTailLine, CarEventType Type);
+    public record CarHistory(Time CurrentSimTime, OhtRailLine CarHeadLine, double HeadPos, OhtRailLine CarTailLine, double TailPos, CarEventType Type);
     public enum CarEventType
     {
         CREATE,
@@ -11,7 +11,7 @@ namespace CarDES.Models
         LEAVELINE
     }
 
-    internal class Car : SimObj
+    public class Car : SimObj
     {
         private readonly int _length = 800;
         private readonly int _speed = 1500;
@@ -20,7 +20,10 @@ namespace CarDES.Models
         private readonly OhtRailLineStation _endPoint;
         public OhtRailLine HeadLine { get; set; }
         public OhtRailLine TailLine { get; set; }
-        private List<CarHistory> _history = new();
+        public double HeadPos { get; set; }
+        public double TailPos { get; set; }
+        private List<CarHistory> _histories = new();
+        public Dictionary<string,OhtRailLine> OccupiedLines = new();
         public Car(uint id, OhtRailLineStation startPoint, OhtRailLineStation endPoint, string name = "") : base(id, name)
         {
             _startPoint = startPoint;
@@ -36,11 +39,11 @@ namespace CarDES.Models
         }
         public void Addhistory(CarHistory history)
         {
-            _history.Add(history);
+            _histories.Add(history);
         }
         public void ViewHistory()
         {
-            foreach (var history in _history)
+            foreach (var history in _histories)
             {
                 Console.WriteLine($"[{history.CurrentSimTime,8}] {Name}: CREATE Car  #{history.ToString()}");
             }
@@ -49,8 +52,8 @@ namespace CarDES.Models
 
         internal void CreateHistory(Time simTime)
         {
-            var history = new CarHistory(simTime, HeadLine, TailLine, CarEventType.CREATE);
-            _history.Add(history);
+            var history = new CarHistory(simTime, HeadLine, HeadPos, TailLine, TailPos, CarEventType.CREATE);
+            _histories.Add(history);
         }
     }
 }
