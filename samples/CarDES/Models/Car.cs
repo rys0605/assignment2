@@ -1,43 +1,59 @@
 ﻿using Simulation.Engine;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Runtime.ConstrainedExecution;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CarDES.Models
 {
-    //History의 Xposition과 Yposition은 차량의 "앞머리"를 의미한다.
-    public record CarHistory(Time CurrentSimTime, OhtRailLine[] CurrentLine, int XPosition, int YPosition);
-    internal class Car : SimObj
+
+    public record CarHistory(Time CurrentSimTime, OhtRailLine CarHeadLine, double HeadPos, OhtRailLine CarTailLine, double TailPos, CarEventType Type);
+    public enum CarEventType
+    {
+        CREATE,
+        ENTERLINE,
+        LEAVELINE
+    }
+
+    public class Car : SimObj
     {
         private readonly int _length = 800;
         private readonly int _speed = 1500;
         private readonly int _safetyGap = 20;
         private readonly OhtRailLineStation _startPoint;
         private readonly OhtRailLineStation _endPoint;
-        private List<CarHistory> _history = new();
+        public OhtRailLine HeadLine { get; set; }
+        public OhtRailLine TailLine { get; set; }
+        public double HeadPos { get; set; }
+        public double TailPos { get; set; }
+        private List<CarHistory> _histories = new();
+        public Dictionary<string,OhtRailLine> OccupiedLines = new();
         public Car(uint id, OhtRailLineStation startPoint, OhtRailLineStation endPoint, string name = "") : base(id, name)
         {
             _startPoint = startPoint;
             _endPoint = endPoint;
         }
-        public int GetLength() {
+        public int GetLength()
+        {
             return _length;
         }
-        public int GetSafetyGap() {
+        public int GetSafetyGap()
+        {
             return _safetyGap;
         }
-        public void Addhistory(CarHistory history) {
-            _history.Add(history);
+        public void Addhistory(CarHistory history)
+        {
+            _histories.Add(history);
         }
-        public void ViewHistory() {
-            foreach (var history in _history) {
+        public void ViewHistory()
+        {
+            foreach (var history in _histories)
+            {
                 Console.WriteLine($"[{history.CurrentSimTime,8}] {Name}: CREATE Car  #{history.ToString()}");
             }
         }
         public override string ToString() => $"ID : {base.ID},  startPoint: {_startPoint.GetFullId()}, endPoint: ({_endPoint.GetFullId()})";
+
+        internal void CreateHistory(Time simTime)
+        {
+            var history = new CarHistory(simTime, HeadLine, HeadPos, TailLine, TailPos, CarEventType.CREATE);
+            _histories.Add(history);
+        }
     }
 }

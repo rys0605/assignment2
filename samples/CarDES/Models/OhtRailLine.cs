@@ -22,6 +22,7 @@ namespace CarDES.Models
         private OhtRailLine? _nextLine;
         private OhtRailLine? _previousLine;
         private readonly int _lineLength;
+        public List<Car> OcuppiedCar = new();
         
 
         public OhtRailLine(uint id, string fullId, OhtRailPoint fromPoint, OhtRailPoint toPoint, int lineLength,int speedlimit, bool isCurve, string name ="") : base(id, name)

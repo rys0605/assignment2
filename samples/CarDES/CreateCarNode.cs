@@ -26,7 +26,6 @@ namespace CarDES
                 _allStations.Add(station.Value);
             }
             Random.Shared.Shuffle(CollectionsMarshal.AsSpan(_startStations));
-            Random.Shared.Shuffle(CollectionsMarshal.AsSpan(_allStations));
             _itemCount = stations.Count;
             _railLineList = RailLineList;
         }
@@ -51,7 +50,6 @@ namespace CarDES
 
                     OhtRailLineStation startStation = _startStations[lastIndex];
                     _startStations.RemoveAt(lastIndex);
-
                     OhtRailLineStation endStation;
                     do
                     {
@@ -61,47 +59,59 @@ namespace CarDES
                     while (EqualityComparer<OhtRailLineStation>.Default.Equals(startStation, endStation));
 
                     var car = new Car(id: (uint)_currentItemCount + 1, startPoint: startStation, endPoint: endStation);
-                    CheckStartStation(car, startStation, _startStations);
+                    PutCarOnRail(car, startStation, _startStations);
 
-                    Console.WriteLine($"[{simTime,8}] {Name}: CarID : {car.ID}");
+                    Console.WriteLine($"[{simTime,8}] {Name}: CarID : {car.ID} CarHEAD : {car.HeadLine.GetFullId()} CarTail : {car.TailLine.GetFullId()} and {car.TailLine.OcuppiedCar[0].ID} ");
+                    car.CreateHistory(simTime);
+
                     _currentItemCount++;
                     ScheduleAfter(0, (int)PortType.CREATE);
                     break;
             }
         }
 
-        private void CheckStartStation(Car car, OhtRailLineStation startStation, List<OhtRailLineStation> startStations)
+        /// <summary>
+        /// 랜덤으로 뽑은 Station에 차량을 두고 해당 Station과 인접한 station에 차량을 둘 수 있는 지 확인, 차량의 머리와 꼬리가 위치한 line을 설정
+        /// </summary>
+        private void PutCarOnRail(Car car, OhtRailLineStation startStation, List<OhtRailLineStation> startStations)
         {
-
             int remain = car.GetLength() + car.GetSafetyGap();
-
             OhtRailLine line = _railLineList[startStation.GetLine().GetFullId()];
-            int endPos = startStation.GetDistanceFromStart();
-
-            while (remain > 0 && line != null)
+            int startPos = startStation.GetDistanceFromStart();
+            car.HeadLine = line;
+            car.HeadPos = startPos;
+            while (line != null)
             {
-                int startPos = Math.Max(0, endPos - remain);
+                int tailPos = Math.Max(0, startPos - remain);
 
                 int removedCount = startStations.RemoveAll(st =>
                                                st.GetLine().ID == line.ID &&
-                                               st.GetDistanceFromStart() >= startPos &&
-                                               st.GetDistanceFromStart() <= endPos);
+                                               st.GetDistanceFromStart() >= tailPos &&
+                                               st.GetDistanceFromStart() <= startPos);
 
-                if (removedCount > 0)
+                if (removedCount > 0)    
                 {
-                    Console.WriteLine($"[Line {line.ID}] 구간({startPos}~{endPos})에서 {removedCount}개 스테이션 삭제됨");
+                    Console.WriteLine($"[Line {line.ID}] 구간({tailPos}~{startPos})에서 {removedCount}개 스테이션 삭제됨");
                 }
 
-                remain -= (endPos - startPos);
+                line.OcuppiedCar.Add(car);
+                car.OccupiedLines.Add(line.GetFullId(),line);
+
+                remain -= (startPos - tailPos);
+                if (remain <= 0) {
+                    car.TailLine = line!;
+                    car.TailPos = tailPos;
+                }
+                
 
                 line = line.GetPreviousLine() ?? throw new ArgumentNullException(nameof(line), "연결된 뒷 라인이 없습니다!!");
 
                 if (line != null)
                 {
-                    endPos = line.GetLineLength();
+                    startPos = line.GetLineLength();
                 }
             }
-
+            
         }
     }
 }
