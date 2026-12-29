@@ -19,8 +19,8 @@ namespace CarDES.Models
         private readonly OhtRailPoint _toPoint;
         private readonly int _speedLimit;
         private readonly bool _isCurve;
-        private OhtRailLine? _nextLine;
-        private OhtRailLine? _previousLine;
+        private List<OhtRailLine>? _nextLine = new();
+        private List<OhtRailLine>? _previousLine =new();
         private readonly int _lineLength;
         public List<Car> OcuppiedCar = new();
         
@@ -49,22 +49,22 @@ namespace CarDES.Models
         {
             return _toPoint;
         }
-        public void SetPreviousLine(OhtRailLine previousLine)
+        public void SetPreviousLine(List<OhtRailLine> previousLine)
         {
             _previousLine = previousLine;
         }
-        public OhtRailLine? GetPreviousLine() {
+        public List<OhtRailLine>? GetPreviousLine() {
             return _previousLine;
         }
 
-        public void SetNextLine(OhtRailLine nextLine)
+        public void SetNextLine(List<OhtRailLine> nextLine)
         {
             _nextLine = nextLine;
         }
-        public OhtRailLine? GetNextLine()
+        public List<OhtRailLine>? GetNextLine()
         {
             return _nextLine;
         }
-        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint.GetFullId()}, to : {_toPoint.GetFullId()}, LineLength : {_lineLength}, speedLimit : {_speedLimit}, isCurve : {_isCurve} PreviousLine : {_previousLine?.GetFullId()}   NextLine: {_nextLine?.GetFullId()})";
+        public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint.GetFullId()}, to : {_toPoint.GetFullId()}, LineLength : {_lineLength}, speedLimit : {_speedLimit}, isCurve : {_isCurve} PreviousLine :  {(_previousLine != null ? string.Join(", ", _previousLine.Select(x => x.GetFullId())) : "None")}  NextLine:  {(_nextLine != null ? string.Join(", ", _nextLine.Select(x => x.GetFullId())) : "None")})";
     }
 }

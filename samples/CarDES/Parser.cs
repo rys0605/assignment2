@@ -116,16 +116,18 @@ namespace CarDES
         {
             foreach (var (fullId, currentLine) in railLineList)
             {
-                OhtRailLine previousLine = railLineList.Values
-                                                    .FirstOrDefault(line => line.GetToPoint() == currentLine.GetFromPoint())!;
+                List<OhtRailLine> previousLines = railLineList.Values
+                                                            .Where(line => line.GetToPoint().GetFullId() == currentLine.GetFromPoint().GetFullId())
+                                                            .ToList();
 
 
 
-                OhtRailLine nextLine = railLineList.Values
-                                                .FirstOrDefault(line => line.GetFromPoint() == currentLine.GetToPoint())!;
+                List<OhtRailLine> nextLines = railLineList.Values
+                                                .Where(line => line.GetFromPoint() == currentLine.GetToPoint())
+                                                .ToList();
 
-                currentLine.SetPreviousLine(previousLine);
-                currentLine.SetNextLine(nextLine);
+                currentLine.SetPreviousLine(previousLines);
+                currentLine.SetNextLine(nextLines);
             }
         }
     }

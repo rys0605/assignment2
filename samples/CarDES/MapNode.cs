@@ -16,6 +16,10 @@ namespace CarDES
             _railLineList = railLineList;
             _stationList = stationList;
             _zcuList = zcuList;
+
+            foreach (var line in _railLineList) {
+                Console.WriteLine($"{line.ToString()}");
+            }
         }
 
         public override void InitializeNode(EventCalendar evtCal)

@@ -60,20 +60,40 @@ namespace CarSimulation
 
             if (_railLineList != null)
             {
+                float fontSize = 10f / scale;
+
                 using (Pen linePen = new Pen(Color.Black, 3f / scale))
+                using (Font textFont = new Font("맑은 고딕", fontSize, FontStyle.Regular))
+                using (Brush textBrush = new SolidBrush(Color.Gray))
+                using (StringFormat sf = new StringFormat())
                 {
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Center;
+
                     foreach (var line in _railLineList)
                     {
-            
                         if (_railPointList.TryGetValue(line.Value.GetFromPoint().GetFullId(), out var fromPt) &&
                             _railPointList.TryGetValue(line.Value.GetToPoint().GetFullId(), out var toPt))
                         {
+                            float x1 = fromPt.GetXPosition();
+                            float y1 = fromPt.GetYPosition();
+                            float x2 = toPt.GetXPosition();
+                            float y2 = toPt.GetYPosition();
 
-                            g.DrawLine(linePen, fromPt.GetXPosition(), fromPt.GetYPosition(), toPt.GetXPosition(), toPt.GetYPosition());
+
+                            g.DrawLine(linePen, x1, y1, x2, y2);
+
+         
+                            float midX = (x1 + x2) / 2f;
+                            float midY = (y1 + y2) / 2f;
+
+                            string labelText = line.Key;
+                            g.DrawString(labelText, textFont, textBrush, midX, midY, sf);
                         }
                     }
                 }
             }
+
 
             foreach (var point in _railPointList)
             {
