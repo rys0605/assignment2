@@ -23,7 +23,7 @@ namespace CarDES.Models
         public double HeadPos { get; set; }
         public double TailPos { get; set; }
         private List<CarHistory> _histories = new();
-        public Dictionary<string,OhtRailLine> OccupiedLines = new();
+        public Dictionary<string,OhtRailLine> OnLines = new();
         public Car(uint id, OhtRailLineStation startPoint, OhtRailLineStation endPoint, string name = "") : base(id, name)
         {
             _startPoint = startPoint;

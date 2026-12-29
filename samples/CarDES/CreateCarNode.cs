@@ -95,7 +95,7 @@ namespace CarDES
                 }
 
                 line.OcuppiedCar.Add(car);
-                car.OccupiedLines.Add(line.GetFullId(),line);
+                car.OnLines.Add(line.GetFullId(),line);
 
                 remain -= (startPos - tailPos);
                 if (remain <= 0) {
