@@ -1,4 +1,5 @@
 ﻿using Simulation.Engine;
+using System.Dynamic;
 
 namespace CarDES.Models
 {
@@ -25,10 +26,19 @@ namespace CarDES.Models
         private List<CarHistory> _histories = new();
         public Dictionary<string, OhtRailLine> OnLines = new();
         public List<OhtRailLine> Route = new();
+        public int currentRoute = 0;
         public Car(uint id, OhtRailLineStation startPoint, OhtRailLineStation endPoint, string name = "") : base(id, name)
         {
             _startPoint = startPoint;
             _endPoint = endPoint;
+        }
+
+        public OhtRailLineStation GetEndpoint() {
+            return _endPoint;
+        }
+        public int GetSpeed()
+        {
+            return _speed;
         }
         public int GetLength()
         {
@@ -49,12 +59,13 @@ namespace CarDES.Models
                 Console.WriteLine($"[{history.CurrentSimTime,8}] {Name}: CREATE Car  #{history.ToString()}");
             }
         }
-        public override string ToString() => $"ID : {base.ID},  startPoint: {_startPoint.GetFullId()}, endPoint: ({_endPoint.GetFullId()})";
-
         internal void CreateHistory(Time simTime)
         {
             var history = new CarHistory(simTime, HeadLine, HeadPos, TailLine, TailPos, CarEventType.CREATE);
             _histories.Add(history);
         }
+        public override string ToString() => $"ID : {base.ID},  startPoint: {_startPoint.GetFullId()}, endPoint: ({_endPoint.GetFullId()})";
+
+       
     }
 }
