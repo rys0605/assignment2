@@ -3,7 +3,7 @@
 namespace CarDES.Models
 {
 
-    public record CarHistory(Time CurrentSimTime, OhtRailLine CarHeadLine, double HeadPos, OhtRailLine CarTailLine, double TailPos, CarEventType Type);
+   
     public enum CarEventType
     {
         CREATE,

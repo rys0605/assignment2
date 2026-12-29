@@ -130,8 +130,6 @@ namespace CarDES
             foreach (var line in finalPath) {
                 Console.WriteLine($"Route : {line.GetFullId()}");
             }
-
-
         }
 
         /// <summary>

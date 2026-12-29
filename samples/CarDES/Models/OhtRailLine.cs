@@ -49,19 +49,19 @@ namespace CarDES.Models
         {
             return _toPoint;
         }
-        public void SetPreviousLine(List<OhtRailLine> previousLine)
+        public void SetPreviousLines(List<OhtRailLine> previousLine)
         {
             _previousLine = previousLine;
         }
-        public List<OhtRailLine>? GetPreviousLine() {
+        public List<OhtRailLine>? GetPreviousLines() {
             return _previousLine;
         }
 
-        public void SetNextLine(List<OhtRailLine> nextLine)
+        public void SetNextLines(List<OhtRailLine> nextLine)
         {
             _nextLine = nextLine;
         }
-        public List<OhtRailLine>? GetNextLine()
+        public List<OhtRailLine>? GetNextLines()
         {
             return _nextLine;
         }

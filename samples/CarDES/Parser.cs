@@ -126,8 +126,8 @@ namespace CarDES
                                                 .Where(line => line.GetFromPoint() == currentLine.GetToPoint())
                                                 .ToList();
 
-                currentLine.SetPreviousLine(previousLines);
-                currentLine.SetNextLine(nextLines);
+                currentLine.SetPreviousLines(previousLines);
+                currentLine.SetNextLines(nextLines);
             }
         }
     }

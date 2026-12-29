@@ -1,0 +1,22 @@
+﻿using Simulation.Engine;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace CarDES.Models
+{
+    /// <summary>
+    /// 차량 History 저장 용도
+    /// </summary>
+    public record CarHistory(Time CurrentSimTime, OhtRailLine CarHeadLine, double HeadPos, OhtRailLine CarTailLine, double TailPos, CarEventType Type);
+
+    /// <summary>
+    /// 경로탐색시 저장되는 노드 값 
+    /// </summary>
+    public record PathNode(double Cost, OhtRailLine? PrevLine);
+    internal class Records
+    {
+    }
+}
