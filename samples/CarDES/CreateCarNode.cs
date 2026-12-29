@@ -12,6 +12,7 @@ namespace CarDES
         public enum PortType
         {
             CREATE = 0,
+            START_MOVE = 1
 
         }
         private int _itemCount;
@@ -19,9 +20,9 @@ namespace CarDES
         private readonly List<OhtRailLineStation> _startStations = new();
         private readonly List<OhtRailLineStation> _allStations = new();
         private readonly Dictionary<string, OhtRailLine> _railLineList = new();
+        private readonly SimNode _moveNode;
 
-
-        public CreateCarNode(uint id, Dictionary<string, OhtRailLineStation> stations, Dictionary<string, OhtRailLine> RailLineList, string name = "") : base(id, name)
+        public CreateCarNode(uint id, Dictionary<string, OhtRailLineStation> stations, Dictionary<string, OhtRailLine> RailLineList, SimNode MoveNode,string name = "") : base(id, name)
         {
             foreach (var station in stations)
             {
@@ -30,6 +31,7 @@ namespace CarDES
             }
             Random.Shared.Shuffle(CollectionsMarshal.AsSpan(_startStations));
             _railLineList = RailLineList;
+            _moveNode = MoveNode;
         }
         public override void InitializeNode(EventCalendar evtCal)
         {
@@ -66,11 +68,10 @@ namespace CarDES
                     var car = new Car(id: (uint)_currentItemCount + 1, startPoint: startStation, endPoint: endStation);
                     PutCarOnRail(car, startStation, _startStations);
                     CreateRoute(car, startStation, endStation);
-
-                    Console.WriteLine($"[{simTime,8}] {Name}: CarID : {car.ID} CarHEAD : {car.HeadLine.GetFullId()} CarTail : {car.TailLine.GetFullId()} and {car.TailLine.OcuppiedCar[0].ID} ");
                     car.CreateHistory(simTime);
 
                     _currentItemCount++;
+                    SendTo(_moveNode, new SimPort((int)MoveNode.PortType.START_MOVE).With("Car", car));
                     ScheduleAfter(0, (int)PortType.CREATE);
                     break;
             }
@@ -88,7 +89,7 @@ namespace CarDES
 
             var pq = new PriorityQueue<OhtRailLine, int>();
             pq.Enqueue(startLine, startLine.GetLineLength() - startStation.GetDistanceFromStart());
-            
+
             while (pq.TryDequeue(out var currentLine, out var currentCost))
             {
                 var nextLines = currentLine.GetNextLines();
@@ -126,10 +127,8 @@ namespace CarDES
             }
 
             finalPath.Reverse();
-            Console.WriteLine($"startNode : {startLine}  endLineStation : {endStation.GetLine().GetFullId()}");
-            foreach (var line in finalPath) {
-                Console.WriteLine($"Route : {line.GetFullId()}");
-            }
+
+            car.Route = finalPath;
         }
 
         /// <summary>
@@ -181,11 +180,9 @@ namespace CarDES
                 var prevLines = currentLine.GetPreviousLines();
                 if (prevLines == null || prevLines.Count == 0) break;
 
-
                 foreach (var prev in prevLines)
                 {
                     queue.Enqueue((prev, prev.GetLineLength(), nextRemain));
-
                 }
             }
 
