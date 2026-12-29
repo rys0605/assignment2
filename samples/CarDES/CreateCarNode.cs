@@ -55,6 +55,7 @@ namespace CarDES
                     OhtRailLineStation startStation = _startStations[lastIndex];
                     _startStations.RemoveAt(lastIndex);
                     OhtRailLineStation endStation;
+
                     do
                     {
                         int randomIndex = Random.Shared.Next(_allStations.Count);
@@ -74,6 +75,7 @@ namespace CarDES
                     break;
             }
         }
+
         /// <summary>
         /// 첫 최적경로 설정
         /// </summary>
@@ -106,15 +108,29 @@ namespace CarDES
 
                     int newCost = currentCost + edgeCost;
 
-                    if (newCost < pathNodes[nextLine.ID].Cost)
+                    if (pathNodes[nextLine.ID] == null || newCost < pathNodes[nextLine.ID].Cost)
                     {
                         pathNodes[nextLine.ID] = new PathNode(newCost, currentLine);
                         pq.Enqueue(nextLine, newCost);
                     }
                 }
             }
+            List<OhtRailLine> finalPath = new List<OhtRailLine>();
+            OhtRailLine traceLine = endStation.GetLine();
 
-            //경로 역추적 
+            while (traceLine != null)
+            {
+                finalPath.Add(traceLine);
+                if (traceLine.ID == startLine.ID) break;
+                traceLine = pathNodes[traceLine.ID].PrevLine!;
+            }
+
+            finalPath.Reverse();
+            Console.WriteLine($"startNode : {startLine}  endLineStation : {endStation.GetLine().GetFullId()}");
+            foreach (var line in finalPath) {
+                Console.WriteLine($"Route : {line.GetFullId()}");
+            }
+
 
         }
 
