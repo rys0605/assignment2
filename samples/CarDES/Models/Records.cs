@@ -15,6 +15,17 @@ namespace CarDES.Models
         ARRIVED
     }
 
+    public enum LineEventType
+    {
+        ENTER, EXIT
+    }
+
+
+    /// <summary>
+    /// Line history 저장 용도
+    /// </summary>
+    public record LineHistory(Time CurrentSimTime, Car Car, LineEventType Type);
+
     /// <summary>
     /// 차량 History 저장 용도
     /// </summary>

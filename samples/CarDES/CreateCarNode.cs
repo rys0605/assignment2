@@ -6,7 +6,6 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace CarDES
 {
-
     internal class CreateCarNode : SimNode
     {
         public enum PortType
