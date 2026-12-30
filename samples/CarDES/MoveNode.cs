@@ -37,12 +37,11 @@ namespace CarDES
                     {
                         if (MoveCar.isArrvied(simTime))
                         {
-                            Console.WriteLine($"HELLO IT Arrived LINE ! {MoveCar.GetEndpoint().GetLine().ID} and the POINT ID : {MoveCar.GetEndpoint().ID}");
+                            Console.WriteLine($"[{simTime,8}] {Name}: HELLO IT Arrived LINE ! {MoveCar.GetEndpoint().GetLine().ID} and the POINT ID : {MoveCar.GetEndpoint().ID}");
                             return;
                         }
                         
-                        var tick = MoveCar.AdvanceLine();
-                        Console.WriteLine($"[{simTime,8}] {Name}: CarMoved!CAR HEADPOS  {MoveCar.HeadPos}");
+                        var tick = MoveCar.AdvanceLine(simTime);
                         SimPort MovingCar = new SimPort((int)PortType.MOVE, MoveCar);
                         ScheduleAfter(tick, MovingCar);
                     }
