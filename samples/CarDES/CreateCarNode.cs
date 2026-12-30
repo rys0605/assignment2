@@ -71,7 +71,7 @@ namespace CarDES
                     car.CreateHistory(simTime);
 
                     _currentItemCount++;
-                    SendTo(_moveNode, new SimPort((int)MoveNode.PortType.START_MOVE).With("Car", car));
+                    SendTo(_moveNode, new SimPort((int)MoveNode.PortType.MOVE).With("Car", car));
                     ScheduleAfter(0, (int)PortType.CREATE);
                     break;
             }
