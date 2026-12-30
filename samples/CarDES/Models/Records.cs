@@ -7,6 +7,14 @@ using System.Threading.Tasks;
 
 namespace CarDES.Models
 {
+    public enum CarEventType
+    {
+        CREATE,
+        HEAD_ENTER,
+        TAIL_LEAVE,
+        ARRIVED
+    }
+
     /// <summary>
     /// 차량 History 저장 용도
     /// </summary>
@@ -16,7 +24,5 @@ namespace CarDES.Models
     /// 경로탐색시 저장되는 노드 값 
     /// </summary>
     public record PathNode(double Cost, OhtRailLine? PrevLine);
-    internal class Records
-    {
-    }
+
 }

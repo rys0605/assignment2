@@ -12,7 +12,6 @@ namespace CarDES
         public enum PortType
         {
             CREATE = 0,
-            START_MOVE = 1
 
         }
         private int _itemCount;
@@ -37,7 +36,7 @@ namespace CarDES
         {
             base.InitializeNode(evtCal);
             //_itemCount = _allStations.Count;
-            _itemCount = 1;
+            _itemCount = 2;
 
             _currentItemCount = 0;
             ScheduleAfter(0, (int)PortType.CREATE);
@@ -71,12 +70,13 @@ namespace CarDES
                     car.CreateHistory(simTime);
 
                     _currentItemCount++;
-                    SendTo(_moveNode, new SimPort((int)MoveNode.PortType.START_MOVE).With("Car", car));
+                    SendTo(_moveNode, new SimPort((int)MoveNode.PortType.MOVE).With("Car", car));
                     ScheduleAfter(0, (int)PortType.CREATE);
                     break;
             }
         }
 
+        //아래코드들은 모두 Car로 옮겨야 함 해당 클래스는 이벤트 관련한 것만 
         /// <summary>
         /// 첫 최적경로 설정
         /// </summary>
@@ -116,6 +116,7 @@ namespace CarDES
                     }
                 }
             }
+
             List<OhtRailLine> finalPath = new List<OhtRailLine>();
             OhtRailLine traceLine = endStation.GetLine();
 
@@ -128,6 +129,10 @@ namespace CarDES
 
             finalPath.Reverse();
 
+            if (car.HeadLine != car.TailLine) {
+                finalPath.Insert(0, car.TailLine);
+                car.RouteHeadIndex++;
+            }
             car.Route = finalPath;
         }
 
@@ -144,6 +149,7 @@ namespace CarDES
             queue.Enqueue((line, startPos, remain));
             car.HeadLine = line;
             car.HeadPos = startPos;
+
             while (queue.Count > 0)
             {
                 var (currentLine, currentStartPos, CurrentRemain) = queue.Dequeue();
@@ -170,7 +176,8 @@ namespace CarDES
                 }
 
                 int nextRemain = CurrentRemain - (currentStartPos - tailPos);
-                if (nextRemain <= 0)
+
+                if (nextRemain == 0)
                 {
                     car.TailLine = line!;
                     car.TailPos = tailPos;
