@@ -12,7 +12,6 @@ namespace CarDES
         public enum PortType
         {
             CREATE = 0,
-            START_MOVE = 1
 
         }
         private int _itemCount;
@@ -116,6 +115,7 @@ namespace CarDES
                     }
                 }
             }
+
             List<OhtRailLine> finalPath = new List<OhtRailLine>();
             OhtRailLine traceLine = endStation.GetLine();
 
@@ -128,6 +128,10 @@ namespace CarDES
 
             finalPath.Reverse();
 
+            if (car.HeadLine != car.TailLine) {
+                finalPath.Insert(0, car.TailLine);
+                car.RouteHeadIndex++;
+            }
             car.Route = finalPath;
         }
 

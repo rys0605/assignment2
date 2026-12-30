@@ -16,7 +16,5 @@ namespace CarDES.Models
     /// 경로탐색시 저장되는 노드 값 
     /// </summary>
     public record PathNode(double Cost, OhtRailLine? PrevLine);
-    internal class Records
-    {
-    }
+
 }
