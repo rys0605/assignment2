@@ -7,6 +7,14 @@ using System.Threading.Tasks;
 
 namespace CarDES.Models
 {
+    public enum CarEventType
+    {
+        CREATE,
+        HEAD_ENTER,
+        TAIL_LEAVE,
+        ARRIVED
+    }
+
     /// <summary>
     /// 차량 History 저장 용도
     /// </summary>

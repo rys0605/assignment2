@@ -7,12 +7,7 @@ namespace CarDES.Models
 {
 
 
-    public enum CarEventType
-    {
-        CREATE,
-        HEAD_ENTER,
-        TAIL_LEAVE
-    }
+   
 
     public class Car : SimObj
     {
@@ -52,10 +47,6 @@ namespace CarDES.Models
         {
             return _safetyGap;
         }
-        public void Addhistory(CarHistory history)
-        {
-            _histories.Add(history);
-        }
         public void ViewHistory()
         {
             foreach (var history in _histories)
@@ -70,17 +61,16 @@ namespace CarDES.Models
         }
 
 
-        public Time AdvanceLine()
+        public Time AdvanceLine(Time simTime)
         {
             double movingHeadDistance = (HeadLine == _endPoint.GetLine() ? _endPoint.GetDistanceFromStart() - HeadPos : HeadLine.GetLineLength() - HeadPos) ;
-            Console.WriteLine($"CAR HEADMOVING DISTANCE : {movingHeadDistance} && CurrentHEAD POS : {HeadPos}");
             double HeadTick = Math.Round(movingHeadDistance / GetSpeed(), 2);
+
             double movingTailDistance = TailLine.GetLineLength() - TailPos;
             double TailTick = Math.Round(movingTailDistance / GetSpeed(), 2);
 
             if (HeadTick <= TailTick)
             {
-              
                 if (HeadLine == _endPoint.GetLine())
                 {
                     HeadPos += movingHeadDistance;
@@ -105,6 +95,9 @@ namespace CarDES.Models
                 HeadPos = 0;
                 TailPos += movingHeadDistance;
 
+                CarHistory history = new CarHistory(simTime, HeadLine, HeadPos, TailLine, TailPos, CarEventType.HEAD_ENTER);
+                _histories.Add(history);
+
                 return HeadTick;
             }
             else
@@ -126,6 +119,8 @@ namespace CarDES.Models
                 TailPos = 0;
                 HeadPos += movingTailDistance;
 
+                CarHistory history = new CarHistory(simTime, HeadLine, HeadPos, TailLine, TailPos, CarEventType.TAIL_LEAVE);
+                _histories.Add(history);
                 return TailTick;
             }
 
@@ -134,6 +129,8 @@ namespace CarDES.Models
         public bool isArrvied(Time simTime)
         {
             if (HeadLine == _endPoint.GetLine() && HeadPos == _endPoint.GetDistanceFromStart()) {
+                CarHistory history = new CarHistory(simTime, HeadLine, HeadPos, TailLine, TailPos, CarEventType.ARRIVED);
+                _histories.Add(history);
                 return true;
             }
             return false;
