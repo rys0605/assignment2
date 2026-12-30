@@ -22,7 +22,8 @@ namespace CarDES.Models
         private List<OhtRailLine>? _nextLine = new();
         private List<OhtRailLine>? _previousLine =new();
         private readonly int _lineLength;
-        public List<Car> OcuppiedCar = new();
+        public List<Car> OcuppiedCars = new();
+        private readonly List<LineHistory> _histories = new();
         
 
         public OhtRailLine(uint id, string fullId, OhtRailPoint fromPoint, OhtRailPoint toPoint, int lineLength,int speedlimit, bool isCurve, string name ="") : base(id, name)
@@ -69,6 +70,10 @@ namespace CarDES.Models
         public OhtRailLine? FindNextLine(OhtRailLine targetLine)
         {
             return _nextLine?.FirstOrDefault(line => line.ID == targetLine.ID);
+        }
+
+        public void AddHistory(LineHistory history) {
+            _histories.Add(history);
         }
 
         public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint.GetFullId()}, to : {_toPoint.GetFullId()}, LineLength : {_lineLength}, speedLimit : {_speedLimit}, isCurve : {_isCurve} PreviousLine :  {(_previousLine != null ? string.Join(", ", _previousLine.Select(x => x.GetFullId())) : "None")}  NextLine:  {(_nextLine != null ? string.Join(", ", _nextLine.Select(x => x.GetFullId())) : "None")})";

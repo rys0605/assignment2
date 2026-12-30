@@ -17,7 +17,7 @@ namespace CarDES.Models
         public OhtRailLine TailLine { get; set; }
         public double HeadPos { get; set; }
         public double TailPos { get; set; }
-        private List<CarHistory> _histories = new();
+        private readonly List<CarHistory> _histories = new();
         public List<OhtRailLine> Route = new();
         public int RouteHeadIndex = 0;
         public int RouteTailIndex = 0;
@@ -140,19 +140,17 @@ namespace CarDES.Models
             OhtRailLine line = railLineList[startStation.GetLine().GetFullId()];
             int startPos = startStation.GetDistanceFromStart();
 
-            var queue = new Queue<(OhtRailLine line, int startPos, int remain)>();
-            queue.Enqueue((line, startPos, remain));
             HeadLine = line;
             HeadPos = startPos;
+            
 
-            while (queue.Count > 0)
+            while (remain> 0)
             {
-                var (currentLine, currentStartPos, CurrentRemain) = queue.Dequeue();
-
-                int tailPos = Math.Max(0, currentStartPos - CurrentRemain);
+                Route.Insert(0, line);
+                int tailPos = Math.Max(0, startPos - remain);
 
                 int removedCount = startStations.RemoveAll(st =>
-                                               st.GetLine().ID == currentLine.ID &&
+                                               st.GetLine().ID == line.ID &&
                                                st.GetDistanceFromStart() >= tailPos &&
                                                st.GetDistanceFromStart() <= startPos);
 
@@ -161,31 +159,32 @@ namespace CarDES.Models
                     Console.WriteLine($"[Line {line.ID}] 구간({tailPos}~{startPos})에서 {removedCount}개 스테이션 삭제됨");
                 }
 
-                if (!currentLine.OcuppiedCar.Contains(this))
+                if (!line.OcuppiedCars.Contains(this))
                 {
-                    currentLine.OcuppiedCar.Add(this);
+                    LineHistory history = new LineHistory(0, this, LineEventType.ENTER);
+                    line.AddHistory(history);
+                    line.OcuppiedCars.Add(this);
                 }
 
-                int nextRemain = CurrentRemain - (currentStartPos - tailPos);
-
-                if (nextRemain == 0)
+                remain = remain - (startPos - tailPos);
+                if (remain == 0)
                 {
-                    TailLine = line!;
+                    TailLine = line;
                     TailPos = tailPos;
                     continue;
                 }
 
-                var prevLines = currentLine.GetPreviousLines();
+                var prevLines = line.GetPreviousLines();
                 if (prevLines == null || prevLines.Count == 0) break;
 
-                foreach (var prev in prevLines)
-                {
-                    queue.Enqueue((prev, prev.GetLineLength(), nextRemain));
-                }
+                line = prevLines[0];
+                startPos = line.GetLineLength();
             }
+
+            RouteTailIndex = 0;
+            RouteHeadIndex = Route.Count - 1;
         }
 
-        //아래코드들은 모두 Car로 옮겨야 함 해당 클래스는 이벤트 관련한 것만 
         /// <summary>
         /// 첫 최적경로 설정
         /// </summary>
@@ -238,12 +237,7 @@ namespace CarDES.Models
 
             finalPath.Reverse();
 
-            if (HeadLine != TailLine)
-            {
-                finalPath.Insert(0, TailLine);
-                RouteHeadIndex++;
-            }
-            Route = finalPath;
+            Route.AddRange(finalPath.Skip(1));
         }
 
         public override string ToString() => $"ID : {base.ID},  startPoint: {_startPoint.GetFullId()}, endPoint: ({_endPoint.GetFullId()})";
