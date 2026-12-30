@@ -17,19 +17,20 @@ namespace CarDES.Models
 
     public enum LineEventType
     {
-        ENTER, EXIT
+        ENTER,
+        EXIT
     }
 
 
     /// <summary>
     /// Line history 저장 용도
     /// </summary>
-    public record LineHistory(Time CurrentSimTime, Car Car, LineEventType Type);
+    public record LineHistory(Time CurrentSimTime, uint CarId, LineEventType Type);
 
     /// <summary>
     /// 차량 History 저장 용도
     /// </summary>
-    public record CarHistory(Time CurrentSimTime, OhtRailLine CarHeadLine, double HeadPos, OhtRailLine CarTailLine, double TailPos, CarEventType Type);
+    public record CarHistory(Time CurrentSimTime, string CarHeadLineId, double HeadPos, string CarTailLineId, double TailPos, CarEventType Type);
 
     /// <summary>
     /// 경로탐색시 저장되는 노드 값 

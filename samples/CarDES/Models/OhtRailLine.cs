@@ -77,5 +77,10 @@ namespace CarDES.Models
         }
 
         public override string ToString() => $"ID : {base.ID},  FullID: {_fullId}, from: (from : {_fromPoint.GetFullId()}, to : {_toPoint.GetFullId()}, LineLength : {_lineLength}, speedLimit : {_speedLimit}, isCurve : {_isCurve} PreviousLine :  {(_previousLine != null ? string.Join(", ", _previousLine.Select(x => x.GetFullId())) : "None")}  NextLine:  {(_nextLine != null ? string.Join(", ", _nextLine.Select(x => x.GetFullId())) : "None")})";
+
+        internal List<LineHistory>? GetHistory()
+        {
+            return _histories;
+        }
     }
 }
