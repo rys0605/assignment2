@@ -52,13 +52,12 @@ namespace CarDES.Models
         }
         public void CreateHistory(Time simTime)
         {
-            var history = new CarHistory(simTime, HeadLine.GetFullId(), HeadPos, TailLine.GetFullId(), TailPos, CarEventType.CREATE);
+            var history = new CarHistory(simTime, ID, HeadLine.GetFullId(), TailLine.GetFullId(), CarEventType.CREATE);
             _histories.Add(history);
         }
-
         public Time AdvanceLine(Time simTime)
         {
-            double movingHeadDistance = (HeadLine == _endPoint.GetLine() ? _endPoint.GetDistanceFromStart() - HeadPos : HeadLine.GetLineLength() - HeadPos) ;
+            double movingHeadDistance = (HeadLine == _endPoint.GetLine() ? _endPoint.GetDistanceFromStart() - HeadPos : HeadLine.GetLineLength() - HeadPos);
             double HeadTick = Math.Round(movingHeadDistance / GetSpeed(), 2);
 
             double movingTailDistance = TailLine.GetLineLength() - TailPos;
@@ -73,7 +72,6 @@ namespace CarDES.Models
 
                     return HeadTick;
                 }
-                RouteHeadIndex++;
 
                 if (RouteHeadIndex >= Route.Count)
                 {
@@ -81,7 +79,7 @@ namespace CarDES.Models
        $"다음 경로를 조회할 수 없습니다. 이미 마지막 경로에 도달했거나 인덱스가 초과되었습니다. (Index: {RouteHeadIndex}/{Route.Count})"
                                );
                 }
-
+                RouteHeadIndex++;
                 var routeNextLine = Route[RouteHeadIndex];
                 var nextLine = HeadLine.FindNextLine(routeNextLine)
          ?? throw new InvalidOperationException($"머리와 인접 경로가 없습니다. (현재: {HeadLine.ID}, 지정된 다음 경로: {routeNextLine.ID})");
@@ -91,10 +89,14 @@ namespace CarDES.Models
                 HeadLine = nextLine;
 
                 LineHistory EnterHistory = new LineHistory(simTime, ID, LineEventType.ENTER);
+                if (HeadLine.OcuppiedCars.Contains(this)) throw new InvalidOperationException(
+                                                                                                $"[점유 오류] 차량({ID})이 이미 해당 라인에 등록되어 있습니다. " +
+                                                                                                $"(대상 HeadLine: {HeadLine.GetFullId()}, 현재 라인 점유 차량: {HeadLine?.OcuppiedCars.ToString()})"
+                                                                                            );
                 HeadLine.OcuppiedCars.Add(this);
                 HeadLine.AddHistory(EnterHistory);
 
-                CarHistory history = new CarHistory(simTime, HeadLine.GetFullId(), HeadPos, TailLine.GetFullId(), TailPos, CarEventType.HEAD_ENTER);
+                CarHistory history = new CarHistory(simTime, HeadLine.GetFullId(), TailLine.GetFullId(), CarEventType.HEAD_ENTER);
                 _histories.Add(history);
 
                 return HeadTick;
@@ -103,6 +105,10 @@ namespace CarDES.Models
             {
 
                 LineHistory ExitHistory = new LineHistory(simTime, ID, LineEventType.EXIT);
+                if (!TailLine.OcuppiedCars.Contains(this)) throw new InvalidOperationException(
+                                                                                                $"[해제 오류] 차량({ID})이 해당 라인의 점유 목록에 존재하지 않아 해제할 수 없습니다. " +
+                                                                                                $"(대상 TailLine: {TailLine.GetFullId()}, 차량 TailLine: {TailLine?.GetFullId()}, 현재 라인 점유 차량: [{TailLine?.OcuppiedCars.ToString()}])"
+                                                                                            );
                 TailLine.OcuppiedCars.Remove(this);
                 TailLine.AddHistory(ExitHistory);
 
@@ -119,11 +125,13 @@ namespace CarDES.Models
                 var nextLine = TailLine.FindNextLine(NextTailLine)
          ?? throw new InvalidOperationException($"꼬리와 인접한 경로가 없습니다. (현재: {TailLine.ID}, 지정된 다음 경로: {NextTailLine.ID})");
 
+                CarHistory history = new CarHistory(simTime, ID ,HeadLine.GetFullId(), TailLine.GetFullId(), CarEventType.TAIL_LEAVE);
+
                 TailPos = 0;
                 HeadPos += movingTailDistance;
                 TailLine = nextLine;
 
-                CarHistory history = new CarHistory(simTime, HeadLine.GetFullId(), HeadPos, TailLine.GetFullId(), TailPos, CarEventType.TAIL_LEAVE);
+
                 _histories.Add(history);
 
                 return TailTick;
@@ -132,8 +140,9 @@ namespace CarDES.Models
 
         public bool isArrvied(Time simTime)
         {
-            if (HeadLine == _endPoint.GetLine() && HeadPos == _endPoint.GetDistanceFromStart()) {
-                CarHistory history = new CarHistory(simTime, HeadLine.GetFullId(), HeadPos, TailLine.GetFullId(), TailPos, CarEventType.ARRIVED);
+            if (HeadLine == _endPoint.GetLine() && HeadPos == _endPoint.GetDistanceFromStart())
+            {
+                CarHistory history = new CarHistory(simTime, HeadLine.GetFullId(), TailLine.GetFullId(), CarEventType.ARRIVED);
                 _histories.Add(history);
                 return true;
             }
@@ -151,7 +160,7 @@ namespace CarDES.Models
             HeadLine = line;
             HeadPos = startPos;
 
-            while (remain> 0)
+            while (remain > 0)
             {
                 Route.Insert(0, line);
                 int tailPos = Math.Max(0, startPos - remain);
@@ -171,7 +180,7 @@ namespace CarDES.Models
                     LineHistory history = new LineHistory(0, ID, LineEventType.ENTER);
                     line.AddHistory(history);
                     line.OcuppiedCars.Add(this);
-                    
+
                 }
 
                 remain = remain - (startPos - tailPos);

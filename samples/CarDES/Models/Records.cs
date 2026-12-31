@@ -30,7 +30,7 @@ namespace CarDES.Models
     /// <summary>
     /// 차량 History 저장 용도
     /// </summary>
-    public record CarHistory(Time CurrentSimTime, string CarHeadLineId, double HeadPos, string CarTailLineId, double TailPos, CarEventType Type);
+    public record CarHistory(Time CurrentSimTime,uint ID, string CarHeadLineId, string CarTailLineId, CarEventType Type);
 
     /// <summary>
     /// 경로탐색시 저장되는 노드 값 
